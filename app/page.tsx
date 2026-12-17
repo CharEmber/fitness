@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import ActivityEditor, { toDraft } from "@/components/ActivityEditor";
 import { api } from "@/lib/clientApi";
 import { addDays, prettyDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
-import { countDays, inWeek, sumMinutes, weekStreak } from "@/lib/stats";
+import { countDays, inWeek, sumMiles, sumMinutes, weekStreak, weeklySeries } from "@/lib/stats";
 import { CARDIO_LABELS, MINUTE_CHOICES, OTHER_LABELS, STRENGTH_LABELS, type Activity, type Goal, type Kind, type PlanDay } from "@/lib/types";
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
 import { liftText } from "@/lib/parseLift";
@@ -40,6 +40,7 @@ export default function TodayPage() {
   const dayActs = acts.filter((a) => a.date === date);
   const week = inWeek(acts, weekStart(today));
   const monday = weekStart(today);
+  const trend = weeklySeries(acts, today, 6);
 
   async function log(kind: Kind, label: string) {
     setMsg(null);
@@ -98,10 +99,51 @@ export default function TodayPage() {
             );
           })}
         </div>
-        <p className="text-sm text-zinc-500 mt-3 text-center">
-          {countDays(week)} of {weeklyTarget} days this week · {sumMinutes(week)} min
-          {weekStreak(acts, today, weeklyTarget) > 1 && ` · ${weekStreak(acts, today, weeklyTarget)} week streak`}
-        </p>
+        <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-col gap-4">
+          <div>
+            <div className="flex justify-between text-sm mb-1">
+              <span className="font-medium">
+                {countDays(week)} of {weeklyTarget} active days
+              </span>
+              <span className="text-zinc-500">
+                {weekStreak(acts, today, weeklyTarget) > 1 ? `${weekStreak(acts, today, weeklyTarget)} week streak` : countDays(week) >= weeklyTarget ? "Goal hit!" : `${weeklyTarget - countDays(week)} to go`}
+              </span>
+            </div>
+            <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+              <div className="h-full bg-orange-600 rounded-full transition-all" style={{ width: `${Math.min(100, (countDays(week) / weeklyTarget) * 100)}%` }} />
+            </div>
+          </div>
+          <div className="grid grid-cols-4 gap-2 text-center">
+            {[
+              { n: week.length, l: "workouts" },
+              { n: week.filter((x) => x.kind === "strength").length, l: "weights" },
+              { n: sumMinutes(week, "cardio"), l: "cardio min" },
+              { n: Math.round(sumMiles(week) * 10) / 10, l: "miles" },
+            ].map((t) => (
+              <div key={t.l}>
+                <p className="text-xl font-bold">{t.n}</p>
+                <p className="text-xs text-zinc-500">{t.l}</p>
+              </div>
+            ))}
+          </div>
+          <div>
+            <p className="text-xs text-zinc-500 mb-1">Active days, last 6 weeks</p>
+            <div className="flex items-end gap-2 h-14">
+              {trend.map((w, i) => (
+                <div key={w.monday} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
+                  <div className={`w-full rounded-t ${i === trend.length - 1 ? "bg-orange-600" : "bg-orange-300 dark:bg-orange-900"}`} style={{ height: `${Math.max(4, (w.days / 7) * 100)}%` }} title={`${w.days} days`} />
+                </div>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              {trend.map((w) => (
+                <span key={w.monday} className="flex-1 text-center text-[10px] text-zinc-500">
+                  {w.days}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* One-tap plan */}
