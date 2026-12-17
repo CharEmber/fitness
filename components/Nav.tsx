@@ -1,0 +1,35 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const TABS = [
+  { href: "/", label: "Today", icon: "✓" },
+  { href: "/history", label: "History", icon: "☰" },
+  { href: "/progress", label: "Progress", icon: "↗" },
+  { href: "/plan", label: "Plan & goals", icon: "◎" },
+];
+
+export default function Nav() {
+  const path = usePathname();
+  if (path === "/login") return null;
+  return (
+    <nav className="fixed z-10 bottom-0 inset-x-0 sm:bottom-auto sm:top-0 border-t sm:border-t-0 sm:border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+      <div className="max-w-2xl mx-auto flex justify-around sm:justify-start sm:gap-2 px-2">
+        {TABS.map((t) => {
+          const on = t.href === "/" ? path === "/" : path.startsWith(t.href);
+          return (
+            <Link
+              key={t.href}
+              href={t.href}
+              className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium ${on ? "text-orange-600" : "text-zinc-500"}`}
+            >
+              <span className="text-lg sm:text-base leading-none">{t.icon}</span>
+              {t.label}
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

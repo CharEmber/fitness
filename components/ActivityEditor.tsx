@@ -1,0 +1,189 @@
+"use client";
+
+import { useState } from "react";
+import { api } from "@/lib/clientApi";
+import { liftText, parseLift } from "@/lib/parseLift";
+import { MINUTE_CHOICES, type Activity, type Kind, type Lift } from "@/lib/types";
+import { buttonClass, chipClass, chipOnClass, dangerLinkClass, inputClass, secondaryButtonClass } from "@/lib/ui";
+
+export interface Draft {
+  id?: number;
+  date: string;
+  kind: Kind;
+  label: string;
+  minutes: number | null;
+  distance_mi: number | null;
+  effort: number | null;
+  notes: string | null;
+  lifts: Lift[];
+}
+
+export const toDraft = (a: Activity): Draft => ({ ...a, lifts: a.lifts.map((l) => ({ ...l })) });
+
+// Edit form for one logged activity. Everything but the date and what you did is optional.
+export default function ActivityEditor({
+  draft,
+  history,
+  onDone,
+  onCancel,
+}: {
+  draft: Draft;
+  history: Activity[];
+  onDone: () => void;
+  onCancel: () => void;
+}) {
+  const [d, setD] = useState<Draft>(draft);
+  const [liftInput, setLiftInput] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const known = new Map<string, Lift>(); // most recent entry per exercise (history is newest first)
+  for (const a of history) for (const l of a.lifts) if (!known.has(l.exercise.toLowerCase())) known.set(l.exercise.toLowerCase(), l);
+  const typedName = liftInput.trim().replace(/\s+\d.*$/, "").toLowerCase();
+  const last = known.get(typedName);
+
+  function addLift() {
+    const l = parseLift(liftInput);
+    if (!l) {
+      setError('Try the format "bench 3x8 45" (name, sets x reps, weight).');
+      return;
+    }
+    setError(null);
+    setD({ ...d, lifts: [...d.lifts, l] });
+    setLiftInput("");
+  }
+
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      let lifts = d.lifts;
+      if (liftInput.trim()) {
+        const l = parseLift(liftInput);
+        if (!l) throw new Error('Finish or clear the exercise line (format: "bench 3x8 45").');
+        lifts = [...lifts, l];
+      }
+      const body = JSON.stringify({ ...d, lifts });
+      if (d.id) await api(`/api/activities/${d.id}`, { method: "PUT", body });
+      else await api("/api/activities", { method: "POST", body });
+      onDone();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't save.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove() {
+    if (!d.id || !confirm("Delete this entry?")) return;
+    await api(`/api/activities/${d.id}`, { method: "DELETE" });
+    onDone();
+  }
+
+  const num = (v: string) => (v === "" ? null : Number(v));
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-3">
+        <label className="flex flex-col gap-1 text-sm">
+          Date
+          <input type="date" value={d.date} onChange={(e) => setD({ ...d, date: e.target.value })} className={inputClass} />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          What
+          <input value={d.label} onChange={(e) => setD({ ...d, label: e.target.value })} className={inputClass} />
+        </label>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm">Minutes</span>
+        <div className="flex flex-wrap gap-2">
+          {MINUTE_CHOICES.map((m) => (
+            <button key={m} type="button" className={`${chipClass} ${d.minutes === m ? chipOnClass : ""}`} onClick={() => setD({ ...d, minutes: d.minutes === m ? null : m })}>
+              {m}
+            </button>
+          ))}
+          <input type="number" inputMode="numeric" min={1} placeholder="other" value={d.minutes && !MINUTE_CHOICES.includes(d.minutes) ? d.minutes : ""} onChange={(e) => setD({ ...d, minutes: num(e.target.value) })} className={`${inputClass} !w-24 !py-1.5`} />
+        </div>
+      </div>
+
+      {d.kind === "cardio" && (
+        <label className="flex flex-col gap-1 text-sm">
+          Distance (miles)
+          <input type="number" inputMode="decimal" step="0.01" min={0} value={d.distance_mi ?? ""} onChange={(e) => setD({ ...d, distance_mi: num(e.target.value) })} className={`${inputClass} !w-32`} />
+        </label>
+      )}
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm">How hard did it feel?</span>
+        <div className="flex gap-2">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button key={n} type="button" className={`${chipClass} !px-0 w-11 ${d.effort === n ? chipOnClass : ""}`} onClick={() => setD({ ...d, effort: d.effort === n ? null : n })}>
+              {n}
+            </button>
+          ))}
+          <span className="text-xs text-zinc-500 self-center">1 easy · 5 max</span>
+        </div>
+      </div>
+
+      {d.kind === "strength" && (
+        <div className="flex flex-col gap-2">
+          <span className="text-sm">Exercises (optional)</span>
+          {d.lifts.map((l, i) => (
+            <div key={i} className="flex items-center justify-between text-sm border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
+              {liftText(l)}
+              <button type="button" className={dangerLinkClass} onClick={() => setD({ ...d, lifts: d.lifts.filter((_, j) => j !== i) })}>
+                remove
+              </button>
+            </div>
+          ))}
+          <div className="flex gap-2">
+            <input
+              list="known-exercises"
+              value={liftInput}
+              onChange={(e) => setLiftInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  addLift();
+                }
+              }}
+              placeholder="bench 3x8 45"
+              className={inputClass}
+            />
+            <button type="button" className={secondaryButtonClass} onClick={addLift}>
+              Add
+            </button>
+          </div>
+          <datalist id="known-exercises">
+            {[...known.values()].map((l) => (
+              <option key={l.exercise} value={l.exercise} />
+            ))}
+          </datalist>
+          {last && <p className="text-xs text-zinc-500">Last time: {liftText(last)}</p>}
+          <p className="text-xs text-zinc-500">Type name, sets x reps, weight in lb. Skip the weight for bodyweight.</p>
+        </div>
+      )}
+
+      <label className="flex flex-col gap-1 text-sm">
+        Notes
+        <input value={d.notes ?? ""} onChange={(e) => setD({ ...d, notes: e.target.value || null })} className={inputClass} />
+      </label>
+
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <div className="flex items-center gap-3">
+        <button type="button" disabled={busy} className={buttonClass} onClick={save}>
+          Save
+        </button>
+        <button type="button" className={secondaryButtonClass} onClick={onCancel}>
+          Cancel
+        </button>
+        {d.id && (
+          <button type="button" className={`${dangerLinkClass} ml-auto`} onClick={remove}>
+            Delete
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}

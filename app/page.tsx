@@ -1,0 +1,170 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import ActivityEditor, { toDraft } from "@/components/ActivityEditor";
+import { api } from "@/lib/clientApi";
+import { addDays, prettyDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
+import { countDays, inWeek, sumMinutes, weekStreak } from "@/lib/stats";
+import { CARDIO_LABELS, MINUTE_CHOICES, OTHER_LABELS, STRENGTH_LABELS, type Activity, type Goal, type Kind, type PlanDay } from "@/lib/types";
+import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
+import { liftText } from "@/lib/parseLift";
+import { useActivities } from "@/lib/useActivities";
+
+const GROUPS: { kind: Kind; title: string; labels: string[] }[] = [
+  { kind: "strength", title: "Weights", labels: STRENGTH_LABELS },
+  { kind: "cardio", title: "Cardio", labels: CARDIO_LABELS },
+  { kind: "other", title: "Other", labels: OTHER_LABELS },
+];
+
+export default function TodayPage() {
+  const { acts, loading, error, reload } = useActivities(120);
+  const [plan, setPlan] = useState<PlanDay[]>([]);
+  const [weeklyTarget, setWeeklyTarget] = useState(4);
+  const [date, setDate] = useState(todayStr());
+  const [editing, setEditing] = useState<number | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const today = todayStr();
+
+  useEffect(() => {
+    api<PlanDay[]>("/api/plan").then(setPlan).catch(() => {});
+    api<Goal[]>("/api/goals")
+      .then((g) => {
+        const w = g.find((x) => x.kind === "weekly_workouts");
+        if (w) setWeeklyTarget(w.target);
+      })
+      .catch(() => {});
+  }, []);
+
+  const planned = plan.find((p) => p.weekday === weekday(date));
+  const dayActs = acts.filter((a) => a.date === date);
+  const week = inWeek(acts, weekStart(today));
+  const monday = weekStart(today);
+
+  async function log(kind: Kind, label: string) {
+    setMsg(null);
+    try {
+      await api("/api/activities", { method: "POST", body: JSON.stringify({ date, kind, label }) });
+      await reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Couldn't save.");
+    }
+  }
+
+  async function setMinutes(a: Activity, minutes: number | null) {
+    await api(`/api/activities/${a.id}`, { method: "PUT", body: JSON.stringify({ ...a, minutes }) });
+    await reload();
+  }
+
+  if (error) return <p className="text-red-600">{error}</p>;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex items-end justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{date === today ? "Today" : prettyDate(date)}</h1>
+          <p className="text-sm text-zinc-500">{prettyDate(date)}</p>
+        </div>
+        <label className="text-xs text-zinc-500 flex flex-col items-end gap-1">
+          Log a different day
+          <input type="date" max={today} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${inputClass} !w-auto !py-1 !text-sm`} />
+        </label>
+      </div>
+
+      {/* Week strip */}
+      <div className={cardClass}>
+        <div className="flex justify-between">
+          {Array.from({ length: 7 }, (_, i) => {
+            const d = addDays(monday, i);
+            const did = acts.some((a) => a.date === d);
+            const isToday = d === today;
+            return (
+              <button key={d} onClick={() => d <= today && setDate(d)} className="flex flex-col items-center gap-1">
+                <span className="text-xs text-zinc-500">{WEEKDAY_SHORT[(i + 1) % 7]}</span>
+                <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "bg-orange-600 border-orange-600 text-white" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
+                  {did ? "✓" : new Date(d + "T12:00").getDate()}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-sm text-zinc-500 mt-3 text-center">
+          {countDays(week)} of {weeklyTarget} days this week · {sumMinutes(week)} min
+          {weekStreak(acts, today, weeklyTarget) > 1 && ` · ${weekStreak(acts, today, weeklyTarget)} week streak`}
+        </p>
+      </div>
+
+      {/* One-tap plan */}
+      {planned && planned.kind !== "rest" && dayActs.length === 0 && (
+        <button className={`${buttonClass} !py-4 !text-lg`} onClick={() => log(planned.kind as Kind, planned.label)}>
+          ✓ I did {planned.label}
+        </button>
+      )}
+      {planned?.kind === "rest" && dayActs.length === 0 && <p className="text-sm text-zinc-500">Planned: rest day. Did something anyway? Tap below.</p>}
+
+      {/* Logged for this day */}
+      {dayActs.map((a) => (
+        <div key={a.id} className={cardClass}>
+          {editing === a.id ? (
+            <ActivityEditor
+              draft={toDraft(a)}
+              history={acts}
+              onCancel={() => setEditing(null)}
+              onDone={() => {
+                setEditing(null);
+                reload();
+              }}
+            />
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-semibold text-lg">✓ {a.label}</p>
+                  <p className="text-sm text-zinc-500">
+                    {[a.minutes && `${a.minutes} min`, a.distance_mi && `${a.distance_mi} mi`, a.effort && `effort ${a.effort}/5`].filter(Boolean).join(" · ") || "Logged"}
+                  </p>
+                  {a.lifts.map((l, i) => (
+                    <p key={i} className="text-sm text-zinc-500">
+                      {liftText(l)}
+                    </p>
+                  ))}
+                </div>
+                <button className="text-sm text-orange-600 font-medium" onClick={() => setEditing(a.id)}>
+                  Add details
+                </button>
+              </div>
+              {!a.minutes && (
+                <div className="flex flex-wrap gap-2 items-center">
+                  <span className="text-xs text-zinc-500">How long?</span>
+                  {MINUTE_CHOICES.map((m) => (
+                    <button key={m} className={chipClass} onClick={() => setMinutes(a, m)}>
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      ))}
+
+      {/* Quick log */}
+      <div className="flex flex-col gap-4">
+        <h2 className="font-semibold">{dayActs.length ? "Add another" : "Or tap what you did"}</h2>
+        {GROUPS.map((g) => (
+          <div key={g.kind} className="flex flex-col gap-2">
+            <span className="text-xs uppercase tracking-wide text-zinc-500">{g.title}</span>
+            <div className="flex flex-wrap gap-2">
+              {g.labels.map((l) => (
+                <button key={l} className={chipClass} onClick={() => log(g.kind, l)}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        {msg && <p className="text-sm text-red-600">{msg}</p>}
+      </div>
+      {loading && <p className="text-sm text-zinc-500">Loading…</p>}
+    </div>
+  );
+}
