@@ -50,6 +50,16 @@ export default function TodayPage() {
     }
   }
 
+  async function remove(a: Activity) {
+    if (!confirm(`Delete ${a.label}?`)) return;
+    try {
+      await api(`/api/activities/${a.id}`, { method: "DELETE" });
+      await reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Couldn't delete.");
+    }
+  }
+
   async function setMinutes(a: Activity, minutes: number | null) {
     await api(`/api/activities/${a.id}`, { method: "PUT", body: JSON.stringify({ ...a, minutes }) });
     await reload();
@@ -128,9 +138,14 @@ export default function TodayPage() {
                     </p>
                   ))}
                 </div>
-                <button className="text-sm text-orange-600 font-medium" onClick={() => setEditing(a.id)}>
-                  Add details
-                </button>
+                <div className="flex flex-col items-end gap-1">
+                  <button className="text-sm text-orange-600 font-medium" onClick={() => setEditing(a.id)}>
+                    Add details
+                  </button>
+                  <button className="text-sm text-red-600 dark:text-red-400" onClick={() => remove(a)}>
+                    Delete
+                  </button>
+                </div>
               </div>
               {!a.minutes && (
                 <div className="flex flex-wrap gap-2 items-center">
