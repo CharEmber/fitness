@@ -7,7 +7,8 @@ const TABS = [
   { href: "/", label: "Today", icon: "✓" },
   { href: "/history", label: "History", icon: "☰" },
   { href: "/progress", label: "Progress", icon: "↗" },
-  { href: "/plan", label: "Plan & goals", icon: "◎" },
+  { href: "/plan", label: "Plan", icon: "◎" },
+  { href: "/lookups", label: "Lookups", icon: "⚙" },
 ];
 
 export default function Nav() {

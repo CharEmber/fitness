@@ -40,3 +40,10 @@ export const STRENGTH_LABELS = ["Push", "Pull", "Legs", "Upper", "Lower", "Full 
 export const CARDIO_LABELS = ["Run", "Walk", "Incline walk", "Bike", "Row", "Elliptical", "Stairs", "Swim", "Intervals"];
 export const OTHER_LABELS = ["Mobility", "Knee rehab", "Class", "Sport", "Yoga"];
 export const MINUTE_CHOICES = [15, 20, 30, 45, 60];
+
+export interface LookupCategory {
+  id: number;
+  name: string;
+  kind: Kind;
+  items: { id: number; name: string }[];
+}

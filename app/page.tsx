@@ -5,20 +5,15 @@ import ActivityEditor, { toDraft } from "@/components/ActivityEditor";
 import { api } from "@/lib/clientApi";
 import { addDays, prettyDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
 import { countDays, inWeek, sumMiles, sumMinutes, weekStreak } from "@/lib/stats";
-import { CARDIO_LABELS, MINUTE_CHOICES, OTHER_LABELS, STRENGTH_LABELS, type Activity, type Goal, type Kind, type PlanDay } from "@/lib/types";
+import { MINUTE_CHOICES, type Activity, type Goal, type Kind, type LookupCategory, type PlanDay } from "@/lib/types";
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
 import { liftText } from "@/lib/parseLift";
 import { useActivities } from "@/lib/useActivities";
 
-const GROUPS: { kind: Kind; title: string; labels: string[] }[] = [
-  { kind: "strength", title: "Weights", labels: STRENGTH_LABELS },
-  { kind: "cardio", title: "Cardio", labels: CARDIO_LABELS },
-  { kind: "other", title: "Other", labels: OTHER_LABELS },
-];
-
 export default function TodayPage() {
   const { acts, loading, error, reload } = useActivities(120);
   const [plan, setPlan] = useState<PlanDay[]>([]);
+  const [lookups, setLookups] = useState<LookupCategory[]>([]);
   const [weeklyTarget, setWeeklyTarget] = useState(4);
   const [date, setDate] = useState(todayStr());
   const [editing, setEditing] = useState<number | null>(null);
@@ -28,6 +23,7 @@ export default function TodayPage() {
 
   useEffect(() => {
     api<PlanDay[]>("/api/plan").then(setPlan).catch(() => {});
+    api<LookupCategory[]>("/api/lookups").then(setLookups).catch(() => {});
     api<Goal[]>("/api/goals")
       .then((g) => {
         const w = g.find((x) => x.kind === "weekly_workouts");
@@ -196,11 +192,11 @@ export default function TodayPage() {
       {/* Quick log */}
       <div className="flex flex-col gap-4">
         <h2 className="font-semibold">{dayActs.length ? "Add another" : "Or tap what you did"}</h2>
-        {GROUPS.map((g) => (
-          <div key={g.kind} className="flex flex-col gap-2">
-            <span className="text-xs uppercase tracking-wide text-zinc-500">{g.title}</span>
+        {lookups.filter((g) => g.items.length > 0).map((g) => (
+          <div key={g.id} className="flex flex-col gap-2">
+            <span className="text-xs uppercase tracking-wide text-zinc-500">{g.name}</span>
             <div className="flex flex-wrap gap-2">
-              {g.labels.map((l) => (
+              {g.items.map((it) => it.name).map((l) => (
                 <button key={l} className={chipClass} onClick={() => log(g.kind, l)}>
                   {l}
                 </button>
