@@ -40,12 +40,6 @@ export default function TodayPage() {
   const dayActs = acts.filter((a) => a.date === date);
   const week = inWeek(acts, weekStart(today));
   const monday = weekStart(today);
-  const dayBars = Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(monday, i);
-    const list = week.filter((x) => x.date === date);
-    return { date, name: WEEKDAY_SHORT[(i + 1) % 7], minutes: sumMinutes(list), did: list.length > 0 };
-  });
-  const yMax = Math.max(30, Math.ceil(Math.max(...dayBars.map((d) => d.minutes)) / 30) * 30);
 
   async function log(kind: Kind, label: string) {
     setMsg(null);
@@ -94,12 +88,14 @@ export default function TodayPage() {
             const d = addDays(monday, i);
             const did = acts.some((a) => a.date === d);
             const isToday = d === today;
+            const missed = !did && d < today;
             return (
               <button key={d} onClick={() => d <= today && setDate(d)} className="flex flex-col items-center gap-1">
                 <span className="text-xs text-zinc-500">{WEEKDAY_SHORT[(i + 1) % 7]}</span>
-                <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "bg-orange-600 border-orange-600 text-white" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
-                  {did ? "✓" : new Date(d + "T12:00").getDate()}
+                <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "bg-orange-600 border-orange-600 text-white" : missed ? "border-zinc-200 dark:border-zinc-800 text-zinc-400" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
+                  {did ? "✓" : missed ? "✕" : new Date(d + "T12:00").getDate()}
                 </span>
+                <span className={`text-[10px] font-medium ${did ? "text-orange-600" : "text-zinc-400"}`}>{did ? "Worked out" : missed ? "Rest" : ""}</span>
               </button>
             );
           })}
@@ -130,34 +126,6 @@ export default function TodayPage() {
                 <p className="text-xs text-zinc-500">{t.l}</p>
               </div>
             ))}
-          </div>
-          <div>
-            <p className="text-xs text-zinc-500 mb-2">Minutes per day this week</p>
-            <div className="flex gap-2">
-              <div className="flex flex-col justify-between h-24 text-[10px] text-zinc-500 text-right w-6 shrink-0">
-                <span>{yMax}</span>
-                <span>{Math.round(yMax / 2)}</span>
-                <span>0</span>
-              </div>
-              <div className="flex-1">
-                <div className="flex items-end gap-2 h-24 border-l border-b border-zinc-300 dark:border-zinc-700 pl-2">
-                  {dayBars.map((d) => (
-                    <div key={d.date} className="flex-1 flex flex-col items-center justify-end h-full">
-                      {d.minutes > 0 && <span className="text-[10px] text-zinc-500 mb-0.5">{d.minutes}</span>}
-                      {d.did && <span className="w-5 h-5 mb-1 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center">✓</span>}
-                      <div className={`w-full rounded-t ${d.date === today ? "bg-orange-600" : "bg-orange-400 dark:bg-orange-800"}`} style={{ height: `${(d.minutes / yMax) * 80}%`, minHeight: d.did ? 6 : 2, opacity: d.did ? 1 : 0.25 }} />
-                    </div>
-                  ))}
-                </div>
-                <div className="flex gap-2 pl-2 mt-1">
-                  {dayBars.map((d) => (
-                    <span key={d.date} className={`flex-1 text-center text-[11px] ${d.date === today ? "font-bold text-orange-600" : "text-zinc-500"}`}>
-                      {d.name}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </div>
