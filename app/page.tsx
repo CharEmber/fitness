@@ -23,6 +23,7 @@ export default function TodayPage() {
   const [date, setDate] = useState(todayStr());
   const [editing, setEditing] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<Activity | null>(null);
   const today = todayStr();
 
   useEffect(() => {
@@ -51,7 +52,7 @@ export default function TodayPage() {
   }
 
   async function remove(a: Activity) {
-    if (!confirm(`Delete ${a.label}?`)) return;
+    setDeleting(null);
     try {
       await api(`/api/activities/${a.id}`, { method: "DELETE" });
       await reload();
@@ -145,7 +146,7 @@ export default function TodayPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <button aria-label={`Delete ${a.label}`} title="Delete" className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => remove(a)}>
+                <button aria-label={`Delete ${a.label}`} title="Delete" className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => setDeleting(a)}>
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
                   </svg>
@@ -183,6 +184,24 @@ export default function TodayPage() {
         ))}
         {msg && <p className="text-sm text-red-600">{msg}</p>}
       </div>
+      {deleting && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4" onClick={() => setDeleting(null)}>
+          <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 p-5 flex flex-col gap-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div>
+              <p className="font-semibold text-lg">Are you sure you want to delete this?</p>
+              <p className="text-sm text-zinc-500 mt-1">{deleting.label} on {prettyDate(deleting.date)} will be removed.</p>
+            </div>
+            <div className="flex gap-3">
+              <button autoFocus className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 py-2.5 font-medium active:scale-95" onClick={() => setDeleting(null)}>
+                Cancel
+              </button>
+              <button className="flex-1 rounded-xl bg-red-600 text-white py-2.5 font-semibold active:scale-95 hover:bg-red-700" onClick={() => remove(deleting)}>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {loading && <p className="text-sm text-zinc-500">Loading…</p>}
     </div>
   );
