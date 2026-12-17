@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import ActivityEditor, { toDraft } from "@/components/ActivityEditor";
 import { api } from "@/lib/clientApi";
-import { addDays, prettyDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
+import { addDays, prettyDate, shortDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
 import { countDays, inWeek, sumMiles, sumMinutes, weekStreak, weeklySeries } from "@/lib/stats";
 import { CARDIO_LABELS, MINUTE_CHOICES, OTHER_LABELS, STRENGTH_LABELS, type Activity, type Goal, type Kind, type PlanDay } from "@/lib/types";
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
@@ -127,20 +127,32 @@ export default function TodayPage() {
             ))}
           </div>
           <div>
-            <p className="text-xs text-zinc-500 mb-1">Active days, last 6 weeks</p>
-            <div className="flex items-end gap-2 h-14">
-              {trend.map((w, i) => (
-                <div key={w.monday} className="flex-1 flex flex-col items-center justify-end h-full gap-1">
-                  <div className={`w-full rounded-t ${i === trend.length - 1 ? "bg-orange-600" : "bg-orange-300 dark:bg-orange-900"}`} style={{ height: `${Math.max(4, (w.days / 7) * 100)}%` }} title={`${w.days} days`} />
-                </div>
-              ))}
-            </div>
+            <p className="text-xs text-zinc-500 mb-2">Active days per week (weeks start Monday)</p>
             <div className="flex gap-2">
-              {trend.map((w) => (
-                <span key={w.monday} className="flex-1 text-center text-[10px] text-zinc-500">
-                  {w.days}
-                </span>
-              ))}
+              <div className="flex flex-col justify-between h-20 text-[10px] text-zinc-500 text-right w-4 shrink-0">
+                <span>7</span>
+                <span>{weeklyTarget < 7 ? weeklyTarget : ""}</span>
+                <span>0</span>
+              </div>
+              <div className="flex-1">
+                <div className="relative flex items-end gap-2 h-20 border-l border-b border-zinc-300 dark:border-zinc-700 pl-2">
+                  <div className="absolute left-0 right-0 border-t border-dashed border-zinc-300 dark:border-zinc-700" style={{ bottom: `${(weeklyTarget / 7) * 100}%` }} />
+                  {trend.map((w, i) => (
+                    <div key={w.monday} className="relative flex-1 flex flex-col items-center justify-end h-full">
+                      <span className="text-[10px] text-zinc-500 mb-0.5">{w.days}</span>
+                      <div className={`w-full rounded-t ${i === trend.length - 1 ? "bg-orange-600" : "bg-orange-300 dark:bg-orange-900"}`} style={{ height: `${(w.days / 7) * 80}%`, minHeight: w.days ? 4 : 2 }} />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex gap-2 pl-2 mt-1">
+                  {trend.map((w) => (
+                    <span key={w.monday} className="flex-1 text-center text-[10px] text-zinc-500">
+                      {shortDate(w.monday)}
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[10px] text-zinc-500 text-center mt-1">Week starting (Monday) · dashed line = your goal</p>
+              </div>
             </div>
           </div>
         </div>
