@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import ActivityEditor, { toDraft } from "@/components/ActivityEditor";
 import { api } from "@/lib/clientApi";
-import { addDays, prettyDate, shortDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
-import { countDays, inWeek, sumMiles, sumMinutes, weekStreak, weeklySeries } from "@/lib/stats";
+import { addDays, prettyDate, todayStr, weekStart, weekday, WEEKDAY_SHORT } from "@/lib/dates";
+import { countDays, inWeek, sumMiles, sumMinutes, weekStreak } from "@/lib/stats";
 import { CARDIO_LABELS, MINUTE_CHOICES, OTHER_LABELS, STRENGTH_LABELS, type Activity, type Goal, type Kind, type PlanDay } from "@/lib/types";
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
 import { liftText } from "@/lib/parseLift";
@@ -40,7 +40,12 @@ export default function TodayPage() {
   const dayActs = acts.filter((a) => a.date === date);
   const week = inWeek(acts, weekStart(today));
   const monday = weekStart(today);
-  const trend = weeklySeries(acts, today, 6);
+  const dayBars = Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(monday, i);
+    const list = week.filter((x) => x.date === date);
+    return { date, name: WEEKDAY_SHORT[(i + 1) % 7], minutes: sumMinutes(list), did: list.length > 0 };
+  });
+  const yMax = Math.max(30, Math.ceil(Math.max(...dayBars.map((d) => d.minutes)) / 30) * 30);
 
   async function log(kind: Kind, label: string) {
     setMsg(null);
@@ -127,31 +132,30 @@ export default function TodayPage() {
             ))}
           </div>
           <div>
-            <p className="text-xs text-zinc-500 mb-2">Active days per week (weeks start Monday)</p>
+            <p className="text-xs text-zinc-500 mb-2">Minutes per day this week</p>
             <div className="flex gap-2">
-              <div className="flex flex-col justify-between h-20 text-[10px] text-zinc-500 text-right w-4 shrink-0">
-                <span>7</span>
-                <span>{weeklyTarget < 7 ? weeklyTarget : ""}</span>
+              <div className="flex flex-col justify-between h-24 text-[10px] text-zinc-500 text-right w-6 shrink-0">
+                <span>{yMax}</span>
+                <span>{Math.round(yMax / 2)}</span>
                 <span>0</span>
               </div>
               <div className="flex-1">
-                <div className="relative flex items-end gap-2 h-20 border-l border-b border-zinc-300 dark:border-zinc-700 pl-2">
-                  <div className="absolute left-0 right-0 border-t border-dashed border-zinc-300 dark:border-zinc-700" style={{ bottom: `${(weeklyTarget / 7) * 100}%` }} />
-                  {trend.map((w, i) => (
-                    <div key={w.monday} className="relative flex-1 flex flex-col items-center justify-end h-full">
-                      <span className="text-[10px] text-zinc-500 mb-0.5">{w.days}</span>
-                      <div className={`w-full rounded-t ${i === trend.length - 1 ? "bg-orange-600" : "bg-orange-300 dark:bg-orange-900"}`} style={{ height: `${(w.days / 7) * 80}%`, minHeight: w.days ? 4 : 2 }} />
+                <div className="flex items-end gap-2 h-24 border-l border-b border-zinc-300 dark:border-zinc-700 pl-2">
+                  {dayBars.map((d) => (
+                    <div key={d.date} className="flex-1 flex flex-col items-center justify-end h-full">
+                      {d.minutes > 0 && <span className="text-[10px] text-zinc-500 mb-0.5">{d.minutes}</span>}
+                      {d.did && <span className="w-5 h-5 mb-1 rounded-full bg-orange-600 text-white text-xs font-bold flex items-center justify-center">✓</span>}
+                      <div className={`w-full rounded-t ${d.date === today ? "bg-orange-600" : "bg-orange-400 dark:bg-orange-800"}`} style={{ height: `${(d.minutes / yMax) * 80}%`, minHeight: d.did ? 6 : 2, opacity: d.did ? 1 : 0.25 }} />
                     </div>
                   ))}
                 </div>
                 <div className="flex gap-2 pl-2 mt-1">
-                  {trend.map((w) => (
-                    <span key={w.monday} className="flex-1 text-center text-[10px] text-zinc-500">
-                      {shortDate(w.monday)}
+                  {dayBars.map((d) => (
+                    <span key={d.date} className={`flex-1 text-center text-[11px] ${d.date === today ? "font-bold text-orange-600" : "text-zinc-500"}`}>
+                      {d.name}
                     </span>
                   ))}
                 </div>
-                <p className="text-[10px] text-zinc-500 text-center mt-1">Week starting (Monday) · dashed line = your goal</p>
               </div>
             </div>
           </div>
