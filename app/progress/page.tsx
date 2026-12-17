@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { addDays, shortDate, todayStr, weekStart } from "@/lib/dates";
+import MonthCalendar from "@/components/MonthCalendar";
+import { shortDate, todayStr } from "@/lib/dates";
 import { weeklySeries } from "@/lib/stats";
 import { cardClass, inputClass, tooltipProps } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
@@ -42,10 +43,6 @@ export default function ProgressPage() {
     return { lifts: [...m.entries()].filter(([, w]) => w > 0).sort((a, b) => b[1] - a[1]), longest, longestMin };
   }, [acts]);
 
-  // Heatmap: last 12 weeks, Monday-first columns.
-  const first = addDays(weekStart(today), -77);
-  const doneDays = new Set(acts.map((a) => a.date));
-
   if (error) return <p className="text-red-600">{error}</p>;
   if (!loading && acts.length === 0) return <p className="text-zinc-500">Log a few workouts and your progress will show up here.</p>;
 
@@ -53,20 +50,7 @@ export default function ProgressPage() {
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold">Progress</h1>
 
-      <section className={cardClass}>
-        <h2 className="font-semibold mb-3">Last 12 weeks</h2>
-        <div className="flex gap-1 justify-center">
-          {Array.from({ length: 12 }, (_, w) => (
-            <div key={w} className="flex flex-col gap-1">
-              {Array.from({ length: 7 }, (_, d) => {
-                const day = addDays(first, w * 7 + d);
-                const future = day > today;
-                return <div key={d} title={day} className={`w-5 h-5 sm:w-6 sm:h-6 rounded ${future ? "opacity-0" : doneDays.has(day) ? "bg-orange-600" : "bg-zinc-200 dark:bg-zinc-800"}`} />;
-              })}
-            </div>
-          ))}
-        </div>
-      </section>
+      <MonthCalendar acts={acts} />
 
       <ChartCard title="Active days per week">
         <ResponsiveContainer>
