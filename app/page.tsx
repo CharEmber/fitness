@@ -138,11 +138,11 @@ export default function TodayPage() {
                     </p>
                   ))}
                 </div>
-                <div className="flex flex-col items-end gap-1">
-                  <button className="text-sm text-orange-600 font-medium" onClick={() => setEditing(a.id)}>
-                    Add details
+                <div className="flex flex-col gap-2 shrink-0">
+                  <button className="rounded-xl bg-orange-600 text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:bg-orange-700" onClick={() => setEditing(a.id)}>
+                    + Details
                   </button>
-                  <button className="text-sm text-red-600 dark:text-red-400" onClick={() => remove(a)}>
+                  <button className="rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 text-sm font-semibold px-4 py-2 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => remove(a)}>
                     Delete
                   </button>
                 </div>
