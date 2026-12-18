@@ -35,6 +35,7 @@ export default function ActivityEditor({
 }) {
   const [d, setD] = useState<Draft>(draft);
   const [liftInput, setLiftInput] = useState("");
+  const [weightInput, setWeightInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -44,14 +45,21 @@ export default function ActivityEditor({
   const typedName = liftInput.trim().replace(/\s+\d.*$/, "").toLowerCase();
   const last = known.get(typedName);
 
-  function addLift() {
+  // The weight box, when filled, wins over a weight typed in the line.
+  function typedLift(): Lift | null {
     const l = parseLift(liftInput);
+    return l && weightInput ? { ...l, weight_lb: Number(weightInput) } : l;
+  }
+
+  function addLift() {
+    const l = typedLift();
     if (!l) {
       return;
     }
     setError(null);
     setD({ ...d, lifts: [...d.lifts, l] });
     setLiftInput("");
+    setWeightInput("");
   }
 
   async function save() {
@@ -60,7 +68,7 @@ export default function ActivityEditor({
     try {
       let lifts = d.lifts;
       if (liftInput.trim()) {
-        const l = parseLift(liftInput);
+        const l = typedLift();
         if (l) lifts = [...lifts, l];
       }
       const body = JSON.stringify({ ...d, lifts });
@@ -134,8 +142,20 @@ export default function ActivityEditor({
         <div className="flex flex-col gap-2">
           <span className="text-sm">Exercises (optional)</span>
           {d.lifts.map((l, i) => (
-            <div key={i} className="flex items-center justify-between text-sm border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
-              {liftText(l)}
+            <div key={i} className="flex items-center gap-2 text-sm border border-zinc-200 dark:border-zinc-800 rounded-xl px-3 py-2">
+              <span className="flex-1 min-w-0 break-words">{liftText({ ...l, weight_lb: null })}</span>
+              <input
+                type="number"
+                inputMode="decimal"
+                step="any"
+                min={0}
+                aria-label={`Weight for ${l.exercise} in pounds`}
+                placeholder="weight"
+                value={l.weight_lb ?? ""}
+                onChange={(e) => setD({ ...d, lifts: d.lifts.map((x, j) => (j === i ? { ...x, weight_lb: num(e.target.value) } : x)) })}
+                className={`${inputClass} !w-20 !py-1`}
+              />
+              <span className="text-zinc-500">lb</span>
               <button type="button" className={dangerLinkClass} onClick={() => setD({ ...d, lifts: d.lifts.filter((_, j) => j !== i) })}>
                 remove
               </button>
@@ -152,9 +172,10 @@ export default function ActivityEditor({
                   addLift();
                 }
               }}
-              placeholder="plank, or bench 3x8 45"
+              placeholder="biceps"
               className={inputClass}
             />
+            <input type="number" inputMode="decimal" step="any" min={0} aria-label="Weight in pounds" placeholder="lb" value={weightInput} onChange={(e) => setWeightInput(e.target.value)} className={`${inputClass} !w-20`} />
             <button type="button" className={secondaryButtonClass} onClick={addLift}>
               Add
             </button>
@@ -165,7 +186,7 @@ export default function ActivityEditor({
             ))}
           </datalist>
           {last && <p className="text-xs text-zinc-500">Last time: {liftText(last)}</p>}
-          <p className="text-xs text-zinc-500">Type anything. To track sets and weight, write it like "bench 3x8 45".</p>
+          <p className="text-xs text-zinc-500">Weight is optional. For sets and reps, type them after the name, like "biceps 3x10".</p>
         </div>
       )}
 

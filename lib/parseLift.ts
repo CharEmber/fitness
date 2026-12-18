@@ -15,6 +15,7 @@ export function parseLift(text: string): Lift | null {
 }
 
 export function liftText(l: Lift): string {
-  if (l.sets === 1 && l.reps === 1 && l.weight_lb == null) return l.exercise;
-  return `${l.exercise} ${l.sets}×${l.reps}${l.weight_lb != null ? ` @ ${l.weight_lb} lb` : ""}`;
+  const weight = l.weight_lb != null ? ` @ ${l.weight_lb} lb` : "";
+  if (l.sets === 1 && l.reps === 1) return `${l.exercise}${weight}`;
+  return `${l.exercise} ${l.sets}×${l.reps}${weight}`;
 }
