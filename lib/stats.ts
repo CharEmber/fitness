@@ -1,5 +1,5 @@
 import { addDays, weekStart } from "./dates";
-import type { Activity, Goal } from "./types";
+import type { Activity, Goal, LookupCategory } from "./types";
 
 export function inWeek(acts: Activity[], monday: string): Activity[] {
   const end = addDays(monday, 6);
@@ -48,9 +48,30 @@ export function bestLift(acts: Activity[], exercise: string): number {
   return best;
 }
 
-export function goalProgress(g: Goal, acts: Activity[], today: string): { current: number; unit: string; title: string } {
+// For your own goals: which workouts count, and what to call the thing being counted.
+export function customMatch(g: Goal, lookups: LookupCategory[]): { name: string; matches: (a: Activity) => boolean } {
+  const ref = g.exercise ?? "";
+  if (ref.startsWith("item:")) {
+    const name = ref.slice(5);
+    return { name, matches: (a) => a.label.toLowerCase() === name.toLowerCase() };
+  }
+  const cat = lookups.find((c) => `cat:${c.id}` === ref);
+  const labels = new Set(cat?.items.map((i) => i.name.toLowerCase()));
+  return { name: cat?.name ?? "(removed category)", matches: (a) => !!cat && a.kind === cat.kind && labels.has(a.label.toLowerCase()) };
+}
+
+export const customValue = (g: Goal, acts: Activity[]) => (g.kind === "weekly_minutes" ? sumMinutes(acts) : acts.length);
+
+export function goalProgress(g: Goal, acts: Activity[], today: string, lookups: LookupCategory[] = []): { current: number; unit: string; title: string } {
   const week = inWeek(acts, weekStart(today));
   switch (g.kind) {
+    case "weekly_times":
+    case "weekly_minutes": {
+      const m = customMatch(g, lookups);
+      const unit = g.kind === "weekly_times" ? "times" : "min";
+      const title = g.kind === "weekly_times" ? `${m.name}: ${g.target} ${g.target === 1 ? "time" : "times"} a week` : `${m.name}: ${g.target} minutes a week`;
+      return { current: customValue(g, week.filter(m.matches)), unit, title };
+    }
     case "weekly_workouts":
       return { current: countDays(week), unit: "days", title: `${g.target} active days a week` };
     case "weekly_cardio_minutes":

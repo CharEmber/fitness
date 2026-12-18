@@ -27,7 +27,7 @@ export interface PlanDay {
   label: string;
 }
 
-export type GoalKind = "weekly_workouts" | "weekly_cardio_minutes" | "lift_weight" | "cardio_distance";
+export type GoalKind = "weekly_workouts" | "weekly_cardio_minutes" | "lift_weight" | "cardio_distance" | "weekly_times" | "weekly_minutes";
 
 export interface Goal {
   id: number;

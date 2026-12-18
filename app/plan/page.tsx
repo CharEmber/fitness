@@ -127,7 +127,7 @@ export default function PlanPage() {
       <section className="flex flex-col gap-3">
         <h2 className="font-semibold">Goals</h2>
         {goals.map((g) => {
-          const pr = goalProgress(g, acts, today);
+          const pr = goalProgress(g, acts, today, lookups);
           const pct = Math.min(100, Math.round((pr.current / g.target) * 100));
           return (
             <div key={g.id} className={cardClass}>

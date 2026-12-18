@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/clientApi";
 import { COLORS, hex, tint } from "@/lib/colors";
+import GoalLookups from "@/components/GoalLookups";
 import type { Kind, LookupCategory } from "@/lib/types";
 import { buttonClass, cardClass, inputClass, secondaryButtonClass } from "@/lib/ui";
 
@@ -131,6 +132,8 @@ export default function LookupsPage() {
         </select>
         <button className={buttonClass}>Add category</button>
       </form>
+
+      <GoalLookups cats={cats} />
 
       {pendingDelete && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4" onClick={() => setPendingDelete(null)}>
