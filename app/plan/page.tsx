@@ -144,7 +144,7 @@ export default function PlanPage() {
                 </button>
               </div>
               <div className="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 mt-3 overflow-hidden">
-                <div className="h-full bg-orange-600" style={{ width: `${pct}%` }} />
+                <div className="h-full bg-[var(--accent)]" style={{ width: `${pct}%` }} />
               </div>
             </div>
           );

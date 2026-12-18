@@ -72,8 +72,8 @@ export default function MonthCalendar({ acts }: { acts: Activity[] }) {
               <span
                 style={did ? { background: dayFill(lookups, byDate.get(d)!) } : undefined}
                 className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${
-                  did ? "border-transparent text-zinc-900" : isToday ? "border-orange-600 text-orange-600" : future ? "border-transparent text-zinc-300 dark:text-zinc-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"
-                } ${picked === d ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}
+                  did ? "border-transparent text-zinc-900" : isToday ? "border-[var(--accent)] text-[var(--accent)]" : future ? "border-transparent text-zinc-300 dark:text-zinc-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"
+                } ${picked === d ? "ring-2 ring-offset-2 ring-[var(--accent)] dark:ring-offset-zinc-950" : ""}`}
               >
                 {did ? "✓" : Number(d.slice(8))}
               </span>

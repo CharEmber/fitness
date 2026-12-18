@@ -100,7 +100,7 @@ export default function TodayPage() {
             return (
               <button key={d} onClick={() => d <= today && setDate(d)} className="flex flex-col items-center gap-1">
                 <span className="text-xs text-zinc-500">{WEEKDAY_SHORT[(i + 1) % 7]}</span>
-                <span style={did ? { background: dayFill(lookups, acts.filter((a) => a.date === d)) } : undefined} className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "border-transparent text-zinc-900" : missed ? "border-zinc-200 dark:border-zinc-800 text-zinc-400" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
+                <span style={did ? { background: dayFill(lookups, acts.filter((a) => a.date === d)) } : undefined} className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "border-transparent text-zinc-900" : missed ? "border-zinc-200 dark:border-zinc-800 text-zinc-400" : isToday ? "border-[var(--accent)] text-[var(--accent)]" : "border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600"} ${d === date ? "ring-2 ring-offset-2 ring-[var(--accent)] dark:ring-offset-zinc-950" : ""}`}>
                   {did ? "✓" : missed ? "✕" : new Date(d + "T12:00").getDate()}
                 </span>
                 <span className={`text-[10px] font-medium ${did ? "" : "text-zinc-400"}`} style={did ? { color: ink(colorFor(lookups, acts.find((a) => a.date === d)!.kind, acts.find((a) => a.date === d)!.label)) } : undefined}>{did ? "Worked out" : missed ? "Rest" : ""}</span>
@@ -120,7 +120,7 @@ export default function TodayPage() {
                 </span>
               </div>
               <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-orange-600 rounded-full transition-all" style={{ width: `${Math.min(100, (countDays(week) / weeklyTarget) * 100)}%` }} />
+                <div className="h-full bg-[var(--accent)] rounded-full transition-all" style={{ width: `${Math.min(100, (countDays(week) / weeklyTarget) * 100)}%` }} />
               </div>
             </div>
           )}
