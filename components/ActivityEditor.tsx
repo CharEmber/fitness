@@ -47,7 +47,6 @@ export default function ActivityEditor({
   function addLift() {
     const l = parseLift(liftInput);
     if (!l) {
-      setError('Try the format "bench 3x8 45" (name, sets x reps, weight).');
       return;
     }
     setError(null);
@@ -62,8 +61,7 @@ export default function ActivityEditor({
       let lifts = d.lifts;
       if (liftInput.trim()) {
         const l = parseLift(liftInput);
-        if (!l) throw new Error('Finish or clear the exercise line (format: "bench 3x8 45").');
-        lifts = [...lifts, l];
+        if (l) lifts = [...lifts, l];
       }
       const body = JSON.stringify({ ...d, lifts });
       if (d.id) await api(`/api/activities/${d.id}`, { method: "PUT", body });
@@ -154,7 +152,7 @@ export default function ActivityEditor({
                   addLift();
                 }
               }}
-              placeholder="bench 3x8 45"
+              placeholder="plank, or bench 3x8 45"
               className={inputClass}
             />
             <button type="button" className={secondaryButtonClass} onClick={addLift}>
@@ -167,7 +165,7 @@ export default function ActivityEditor({
             ))}
           </datalist>
           {last && <p className="text-xs text-zinc-500">Last time: {liftText(last)}</p>}
-          <p className="text-xs text-zinc-500">Type name, sets x reps, weight in lb. Skip the weight for bodyweight.</p>
+          <p className="text-xs text-zinc-500">Type anything. To track sets and weight, write it like "bench 3x8 45".</p>
         </div>
       )}
 
