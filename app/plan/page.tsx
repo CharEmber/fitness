@@ -28,9 +28,11 @@ export default function PlanPage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [lookups, setLookups] = useState<LookupCategory[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const [gKind, setGKind] = useState<GoalKind>("weekly_cardio_minutes");
+  const [gKind, setGKind] = useState("weekly_cardio_minutes");
   const [gTarget, setGTarget] = useState("");
   const [gExercise, setGExercise] = useState("");
+  const [gPer, setGPer] = useState<"weekly_times" | "weekly_minutes">("weekly_times");
+  const [removing, setRemoving] = useState<{ id: number; title: string } | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -61,11 +63,15 @@ export default function PlanPage() {
     savePlan({ ...p, kind, label });
   }
 
+  // The picker holds either a built-in goal type, or a Lookups category / button ("cat:1", "item:Yoga").
+  const custom = gKind.includes(":");
+  const unit = custom ? (gPer === "weekly_times" ? "times" : "min") : GOAL_OPTIONS.find((o) => o.v === gKind)?.unit;
+
   async function addGoal(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
     try {
-      await api("/api/goals", { method: "POST", body: JSON.stringify({ kind: gKind, target: Number(gTarget), exercise: gExercise }) });
+      await api("/api/goals", { method: "POST", body: JSON.stringify({ kind: custom ? gPer : gKind, target: Number(gTarget), exercise: custom ? gKind : gExercise }) });
       setGTarget("");
       setGExercise("");
       await load();
@@ -138,7 +144,7 @@ export default function PlanPage() {
                     {g.kind.startsWith("weekly") ? " this week" : " best so far"}
                   </p>
                 </div>
-                <button className={dangerLinkClass} onClick={() => delGoal(g.id)}>
+                <button className={dangerLinkClass} onClick={() => setRemoving({ id: g.id, title: pr.title })}>
                   remove
                 </button>
               </div>
@@ -150,11 +156,23 @@ export default function PlanPage() {
         })}
         <form onSubmit={addGoal} className={`${cardClass} flex flex-col gap-3`}>
           <span className="text-sm font-medium">Add a goal</span>
-          <select value={gKind} onChange={(e) => setGKind(e.target.value as GoalKind)} className={inputClass}>
-            {GOAL_OPTIONS.map((o) => (
-              <option key={o.v} value={o.v}>
-                {o.t}
-              </option>
+          <select aria-label="What is the goal for?" value={gKind} onChange={(e) => setGKind(e.target.value)} className={inputClass}>
+            <optgroup label="Overall">
+              {GOAL_OPTIONS.map((o) => (
+                <option key={o.v} value={o.v}>
+                  {o.t}
+                </option>
+              ))}
+            </optgroup>
+            {lookups.map((c) => (
+              <optgroup key={c.id} label={c.name}>
+                <option value={`cat:${c.id}`}>Anything in {c.name}</option>
+                {c.items.map((i) => (
+                  <option key={i.id} value={`item:${i.name}`}>
+                    {i.name}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           {gKind === "lift_weight" && (
@@ -167,10 +185,44 @@ export default function PlanPage() {
               </datalist>
             </>
           )}
-          <input type="number" inputMode="decimal" step="any" min={0} required placeholder={`Target (${GOAL_OPTIONS.find((o) => o.v === gKind)?.unit})`} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className={inputClass} />
+          <div className="flex gap-2">
+            <input type="number" inputMode="decimal" step="any" min={0} required placeholder={`Target (${unit})`} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className={inputClass} />
+            {custom && (
+              <select aria-label="Times or minutes" value={gPer} onChange={(e) => setGPer(e.target.value as typeof gPer)} className={inputClass}>
+                <option value="weekly_times">times a week</option>
+                <option value="weekly_minutes">minutes a week</option>
+              </select>
+            )}
+          </div>
           <button className={buttonClass}>Add goal</button>
         </form>
       </section>
+
+      {removing && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4" onClick={() => setRemoving(null)}>
+          <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 p-5 flex flex-col gap-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div>
+              <p className="font-semibold text-lg">Are you sure you want to delete this?</p>
+              <p className="text-sm text-zinc-500 mt-1">The goal &quot;{removing.title}&quot; will be removed. Your workouts are not affected.</p>
+            </div>
+            <div className="flex gap-3">
+              <button autoFocus className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 py-2.5 font-medium" onClick={() => setRemoving(null)}>
+                Cancel
+              </button>
+              <button
+                className="flex-1 rounded-xl bg-red-600 text-white py-2.5 font-semibold hover:bg-red-700"
+                onClick={() => {
+                  const id = removing.id;
+                  setRemoving(null);
+                  delGoal(id);
+                }}
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
