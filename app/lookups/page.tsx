@@ -11,6 +11,13 @@ const KIND_OPTIONS: { v: Kind; t: string }[] = [
   { v: "other", t: "Counts as other" },
 ];
 
+// One color per type, so each group reads as its own block.
+const COLORS: Record<Kind, { card: string; head: string }> = {
+  strength: { card: "border-orange-500 bg-orange-50 dark:bg-orange-950/30", head: "bg-orange-600" },
+  cardio: { card: "border-cyan-600 bg-cyan-50 dark:bg-cyan-950/30", head: "bg-cyan-700" },
+  other: { card: "border-violet-500 bg-violet-50 dark:bg-violet-950/30", head: "bg-violet-600" },
+};
+
 export default function LookupsPage() {
   const [cats, setCats] = useState<LookupCategory[]>([]);
   const [err, setErr] = useState<string | null>(null);
@@ -49,13 +56,14 @@ export default function LookupsPage() {
       {err && <p className="text-sm text-red-600">{err}</p>}
 
       {cats.map((c) => (
-        <section key={c.id} className={`${cardClass} flex flex-col gap-3`}>
-          <div className="flex gap-2 items-center">
-            <input defaultValue={c.name} key={c.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: e.target.value, kind: c.kind }) }))} className={`${inputClass} !font-semibold`} />
-            <button aria-label={`Delete category ${c.name}`} className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => setPendingDelete({ type: "categories", id: c.id, name: c.name })}>
+        <section key={c.id} className={`rounded-2xl border-2 overflow-hidden ${COLORS[c.kind].card}`}>
+          <div className={`flex gap-2 items-center p-3 ${COLORS[c.kind].head}`}>
+            <input defaultValue={c.name} key={c.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: e.target.value, kind: c.kind }) }))} className={`${inputClass} !font-bold !text-lg`} />
+            <button aria-label={`Delete category ${c.name}`} className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white dark:bg-zinc-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => setPendingDelete({ type: "categories", id: c.id, name: c.name })}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" /></svg>
             </button>
           </div>
+          <div className="p-3 flex flex-col gap-3">
           <select value={c.kind} onChange={(e) => run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: c.name, kind: e.target.value }) }))} className={inputClass}>
             {KIND_OPTIONS.map((o) => (
               <option key={o.v} value={o.v}>
@@ -87,11 +95,12 @@ export default function LookupsPage() {
               <button className={secondaryButtonClass}>Add</button>
             </form>
           </div>
+          </div>
         </section>
       ))}
 
       <form
-        className={`${cardClass} flex flex-col gap-3`}
+        className={`${cardClass} !border-2 !border-dashed !border-zinc-400 dark:!border-zinc-600 mt-3 flex flex-col gap-3`}
         onSubmit={(e) => {
           e.preventDefault();
           const name = newCat.trim();
