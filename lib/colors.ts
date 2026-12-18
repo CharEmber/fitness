@@ -2,14 +2,14 @@ import type { Activity, Kind, LookupCategory } from "./types";
 
 // All dark enough to carry white text.
 export const COLORS: Record<string, string> = {
-  orange: "#ea580c",
-  red: "#dc2626",
-  pink: "#db2777",
-  purple: "#7c3aed",
-  blue: "#2563eb",
-  teal: "#0f766e",
-  green: "#15803d",
-  gold: "#a16207",
+  orange: "#b0673f",
+  red: "#a85454",
+  pink: "#a55f7e",
+  purple: "#776699",
+  blue: "#53759c",
+  teal: "#4a7c78",
+  green: "#5c7f5e",
+  gold: "#8f7538",
 };
 export const DEFAULT_BY_KIND: Record<Kind, string> = { strength: "orange", cardio: "blue", other: "purple" };
 
