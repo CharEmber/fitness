@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api } from "@/lib/clientApi";
+import { prettyDate } from "@/lib/dates";
 import { liftText, parseLift } from "@/lib/parseLift";
 import { MINUTE_CHOICES, type Activity, type Kind, type Lift } from "@/lib/types";
 import { buttonClass, chipClass, chipOnClass, dangerLinkClass, inputClass, secondaryButtonClass } from "@/lib/ui";
@@ -36,6 +37,7 @@ export default function ActivityEditor({
   const [liftInput, setLiftInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
 
   const known = new Map<string, Lift>(); // most recent entry per exercise (history is newest first)
   for (const a of history) for (const l of a.lifts) if (!known.has(l.exercise.toLowerCase())) known.set(l.exercise.toLowerCase(), l);
@@ -75,9 +77,13 @@ export default function ActivityEditor({
   }
 
   async function remove() {
-    if (!d.id || !confirm("Delete this entry?")) return;
-    await api(`/api/activities/${d.id}`, { method: "DELETE" });
-    onDone();
+    setConfirming(false);
+    try {
+      await api(`/api/activities/${d.id}`, { method: "DELETE" });
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't delete.");
+    }
   }
 
   const num = (v: string) => (v === "" ? null : Number(v));
@@ -179,11 +185,32 @@ export default function ActivityEditor({
           Cancel
         </button>
         {d.id && (
-          <button type="button" className={`${dangerLinkClass} ml-auto`} onClick={remove}>
+          <button type="button" className={`${dangerLinkClass} ml-auto`} onClick={() => setConfirming(true)}>
             Delete
           </button>
         )}
       </div>
+
+      {confirming && (
+        <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4" onClick={() => setConfirming(false)}>
+          <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 p-5 flex flex-col gap-4 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div>
+              <p className="font-semibold text-lg">Are you sure you want to delete this?</p>
+              <p className="text-sm text-zinc-500 mt-1">
+                {draft.label} on {prettyDate(draft.date)} will be removed.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <button type="button" autoFocus className="flex-1 rounded-xl border border-zinc-300 dark:border-zinc-700 py-2.5 font-medium active:scale-95" onClick={() => setConfirming(false)}>
+                Cancel
+              </button>
+              <button type="button" className="flex-1 rounded-xl bg-red-600 text-white py-2.5 font-semibold active:scale-95 hover:bg-red-700" onClick={remove}>
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
