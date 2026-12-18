@@ -3,9 +3,8 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { shortDate, todayStr } from "@/lib/dates";
 import { customMatch, customValue, goalProgress, inWeek, weeklySeries } from "@/lib/stats";
-import type { Activity, Goal } from "@/lib/types";
-import { colorFor, hex } from "@/lib/colors";
 import { useLookups } from "@/lib/useLookups";
+import type { Activity, Goal } from "@/lib/types";
 import { cardClass, tooltipProps } from "@/lib/ui";
 
 const GRID = "#a1a1aa55";
@@ -14,10 +13,7 @@ const GRID = "#a1a1aa55";
 export default function GoalCard({ goal, acts }: { goal: Goal; acts: Activity[] }) {
   const today = todayStr();
   const lookups = useLookups();
-  const kind = goal.kind === "weekly_cardio_minutes" || goal.kind === "cardio_distance" ? "cardio" : "strength";
-  const item = goal.exercise?.startsWith("item:") ? goal.exercise.slice(5).toLowerCase() : null;
-  const own = lookups.find((c) => `cat:${c.id}` === goal.exercise || c.items.some((i) => i.name.toLowerCase() === item));
-  const color = own ? hex(own.color) : colorFor(lookups, kind, "");
+  const color = "var(--accent)";
   const pr = goalProgress(goal, acts, today, lookups);
   const weekly = goal.kind.startsWith("weekly");
   const custom = goal.kind === "weekly_times" || goal.kind === "weekly_minutes" ? customMatch(goal, lookups) : null;

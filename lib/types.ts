@@ -45,6 +45,5 @@ export interface LookupCategory {
   id: number;
   name: string;
   kind: Kind;
-  color: string;
   items: { id: number; name: string }[];
 }

@@ -1,7 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { authorizeRequest, errorResponse } from "@/lib/auth/request";
-import { DEFAULT_BY_KIND } from "@/lib/colors";
-import type { Kind } from "@/lib/types";
 import { personOf } from "@/lib/person";
 import { insert, query } from "@/lib/data/db";
 
@@ -12,7 +10,7 @@ export async function GET(request: NextRequest) {
   try {
     await authorizeRequest(request);
     const who = personOf(request);
-    const cats = await query<{ id: number; name: string; kind: string; color: string }>("SELECT id, name, kind, color FROM lookup_categories WHERE person = ? ORDER BY sort_order, id", who);
+    const cats = await query<{ id: number; name: string; kind: string }>("SELECT id, name, kind FROM lookup_categories WHERE person = ? ORDER BY sort_order, id", who);
     const items = await query<{ id: number; category_id: number; name: string }>("SELECT id, category_id, name FROM lookup_items WHERE category_id IN (SELECT id FROM lookup_categories WHERE person = ?) ORDER BY sort_order, id", who);
     return NextResponse.json(cats.map((c) => ({ ...c, items: items.filter((i) => i.category_id === c.id).map((i) => ({ id: i.id, name: i.name })) })));
   } catch (err) {
@@ -30,7 +28,7 @@ export async function POST(request: NextRequest) {
       const name = cleanName(b.category.name);
       if (!name) throw new Error("Give it a name.");
       if (!b.category.kind || !KINDS.has(b.category.kind)) throw new Error("Pick what it counts as.");
-      const id = await insert("INSERT INTO lookup_categories (name, kind, color, sort_order, person) VALUES (?, ?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM lookup_categories WHERE person = ?), ?)", name, b.category.kind, DEFAULT_BY_KIND[b.category.kind as Kind], who, who);
+      const id = await insert("INSERT INTO lookup_categories (name, kind, sort_order, person) VALUES (?, ?, (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM lookup_categories WHERE person = ?), ?)", name, b.category.kind, who, who);
       return NextResponse.json({ id }, { status: 201 });
     }
     if (b?.item) {

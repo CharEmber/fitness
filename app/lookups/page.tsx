@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/clientApi";
-import { COLORS, hex, tint } from "@/lib/colors";
 import GoalLookups from "@/components/GoalLookups";
 import type { Kind, LookupCategory } from "@/lib/types";
 import { buttonClass, cardClass, inputClass, secondaryButtonClass } from "@/lib/ui";
@@ -59,31 +58,14 @@ export default function LookupsPage() {
       {err && <p className="text-sm text-red-600">{err}</p>}
 
       {tab === "workouts" && cats.map((c) => (
-        <section key={c.id} className="rounded-2xl border-2 overflow-hidden" style={{ borderColor: hex(c.color), background: tint(hex(c.color)) }}>
-          <div className="flex gap-2 items-center p-3" style={{ background: hex(c.color) }}>
+        <section key={c.id} className="rounded-2xl border-2 border-zinc-300 dark:border-zinc-700 overflow-hidden bg-white dark:bg-zinc-900/50">
+          <div className="flex gap-2 items-center p-3 bg-zinc-200 dark:bg-zinc-800">
             <input defaultValue={c.name} key={c.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: e.target.value, kind: c.kind }) }))} className={`${inputClass} !font-bold !text-lg`} />
             <button aria-label={`Delete category ${c.name}`} className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-white dark:bg-zinc-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950" onClick={() => setPendingDelete({ type: "categories", id: c.id, name: c.name })}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" /></svg>
             </button>
           </div>
           <div className="p-3 flex flex-col gap-3">
-          <div role="radiogroup" aria-label={`Color for ${c.name}`} className="flex gap-2 overflow-x-auto p-1.5 -m-1.5">
-            {Object.entries(COLORS).map(([name, value]) => (
-              <button
-                key={name}
-                type="button"
-                role="radio"
-                aria-checked={c.color === name}
-                aria-label={name}
-                title={name}
-                onClick={() => run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: c.name, kind: c.kind, color: name }) }))}
-                className="shrink-0 w-8 h-8 rounded-full text-zinc-900 text-sm font-bold active:scale-95"
-                style={{ background: value, boxShadow: c.color === name ? `0 0 0 2px #fff, 0 0 0 4px ${value}` : undefined }}
-              >
-                {c.color === name ? "✓" : ""}
-              </button>
-            ))}
-          </div>
           <select value={c.kind} onChange={(e) => run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: c.name, kind: e.target.value }) }))} className={inputClass}>
             {KIND_OPTIONS.map((o) => (
               <option key={o.v} value={o.v}>

@@ -7,7 +7,6 @@ import { goalProgress } from "@/lib/stats";
 import type { Goal, GoalKind, LookupCategory, PlanDay, PlanKind } from "@/lib/types";
 import { buttonClass, cardClass, dangerLinkClass, inputClass } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
-import { colorFor, ink } from "@/lib/colors";
 
 const ORDER = [1, 2, 3, 4, 5, 6, 0]; // Monday first
 const KIND_OPTIONS: { v: PlanKind; t: string }[] = [
@@ -99,7 +98,7 @@ export default function PlanPage() {
           const listed = groups.some((c) => c.items.some((i) => i.name === p.label));
           return (
             <div key={wd} className="flex items-center gap-2">
-              <span className="w-12 text-sm font-bold border-l-4 pl-1.5" style={p.kind === "rest" ? { borderColor: "transparent" } : { borderColor: colorFor(lookups, p.kind, p.label), color: ink(colorFor(lookups, p.kind, p.label)) }}>{WEEKDAY_NAMES[wd].slice(0, 3)}</span>
+              <span className="w-12 text-sm font-medium">{WEEKDAY_NAMES[wd].slice(0, 3)}</span>
               <select value={p.kind} onChange={(e) => changeKind(p, e.target.value as PlanKind)} className={`${inputClass} !w-28`}>
                 {KIND_OPTIONS.map((o) => (
                   <option key={o.v} value={o.v}>
