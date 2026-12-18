@@ -16,6 +16,7 @@ const KIND_OPTIONS: { v: Kind; t: string }[] = [
 export default function LookupsPage() {
   const [cats, setCats] = useState<LookupCategory[]>([]);
   const [err, setErr] = useState<string | null>(null);
+  const [tab, setTab] = useState<"workouts" | "goals">("workouts");
   const [newCat, setNewCat] = useState("");
   const [newKind, setNewKind] = useState<Kind>("strength");
   const [newItem, setNewItem] = useState<Record<number, string>>({});
@@ -46,11 +47,18 @@ export default function LookupsPage() {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold">Lookups</h1>
-        <p className="text-sm text-zinc-500">These are the buttons you tap on Today. Rename, remove or add your own. Old workouts keep their names.</p>
+        {tab === "workouts" && <p className="text-sm text-zinc-500">These are the buttons you tap on Today. Rename, remove or add your own. Old workouts keep their names.</p>}
+      </div>
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800 p-1">
+        {(["workouts", "goals"] as const).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-xl py-2.5 font-semibold capitalize ${tab === t ? "bg-white dark:bg-zinc-950 text-orange-600 shadow-sm" : "text-zinc-500"}`}>
+            {t}
+          </button>
+        ))}
       </div>
       {err && <p className="text-sm text-red-600">{err}</p>}
 
-      {cats.map((c) => (
+      {tab === "workouts" && cats.map((c) => (
         <section key={c.id} className="rounded-2xl border-2 overflow-hidden" style={{ borderColor: hex(c.color), background: tint(hex(c.color)) }}>
           <div className="flex gap-2 items-center p-3" style={{ background: hex(c.color) }}>
             <input defaultValue={c.name} key={c.name} onBlur={(e) => e.target.value.trim() && e.target.value.trim() !== c.name && run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: e.target.value, kind: c.kind }) }))} className={`${inputClass} !font-bold !text-lg`} />
@@ -111,8 +119,9 @@ export default function LookupsPage() {
         </section>
       ))}
 
+      {tab === "workouts" && (
       <form
-        className={`${cardClass} !border-2 !border-dashed !border-zinc-400 dark:!border-zinc-600 mt-3 flex flex-col gap-3`}
+        className={`${cardClass} !border-2 !border-dashed !border-zinc-400 dark:!border-zinc-600 flex flex-col gap-3`}
         onSubmit={(e) => {
           e.preventDefault();
           const name = newCat.trim();
@@ -132,8 +141,9 @@ export default function LookupsPage() {
         </select>
         <button className={buttonClass}>Add category</button>
       </form>
+      )}
 
-      <GoalLookups cats={cats} />
+      {tab === "goals" && <GoalLookups cats={cats} />}
 
       {pendingDelete && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/50 p-4" onClick={() => setPendingDelete(null)}>
