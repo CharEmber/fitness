@@ -19,7 +19,7 @@ export default function Nav() {
   useEffect(() => setName(currentPerson()?.name ?? null), [path]);
   if (path === "/login" || path === "/who") return null;
   return (
-    <nav className="fixed z-10 bottom-0 inset-x-0 sm:bottom-auto sm:top-0 border-t sm:border-t-0 sm:border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
+    <nav className="fixed z-10 bottom-0 inset-x-0 sm:bottom-auto sm:top-0 border-t sm:border-t-0 sm:border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-0">
       <div className="max-w-2xl mx-auto flex justify-around sm:justify-start sm:gap-2 px-2">
         {TABS.map((t) => {
           const on = t.href === "/" ? path === "/" : path.startsWith(t.href);

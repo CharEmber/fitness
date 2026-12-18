@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import ProfileGate from "@/components/ProfileGate";
 
 export const metadata: Metadata = { title: "Fitness", description: "Simple workout and cardio tracker" };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ea580c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ea580c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen antialiased">
         <ProfileGate />
         <Nav />
-        <main className="max-w-2xl mx-auto px-4 pt-4 pb-28 sm:pb-10 sm:pt-20">{children}</main>
+        <main className="max-w-2xl mx-auto px-4 pt-4 pb-36 sm:pb-10 sm:pt-20">{children}</main>
       </body>
     </html>
   );
