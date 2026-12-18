@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/clientApi";
 import { todayStr, WEEKDAY_NAMES } from "@/lib/dates";
 import { goalProgress } from "@/lib/stats";
-import type { Goal, GoalKind, LookupCategory, PlanDay, PlanKind } from "@/lib/types";
+import type { Goal, LookupCategory, PlanDay, PlanKind } from "@/lib/types";
 import { buttonClass, cardClass, dangerLinkClass, inputClass } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
 
@@ -15,12 +15,6 @@ const KIND_OPTIONS: { v: PlanKind; t: string }[] = [
   { v: "other", t: "Other" },
   { v: "rest", t: "Rest" },
 ];
-const GOAL_OPTIONS: { v: GoalKind; t: string; unit: string }[] = [
-  { v: "weekly_workouts", t: "Active days per week", unit: "days" },
-  { v: "weekly_cardio_minutes", t: "Cardio minutes per week", unit: "min" },
-  { v: "lift_weight", t: "Lift a weight for an exercise", unit: "lb" },
-  { v: "cardio_distance", t: "Go a distance in one session", unit: "mi" },
-];
 
 export default function PlanPage() {
   const { acts } = useActivities(365);
@@ -28,9 +22,8 @@ export default function PlanPage() {
   const [goals, setGoals] = useState<Goal[]>([]);
   const [lookups, setLookups] = useState<LookupCategory[]>([]);
   const [err, setErr] = useState<string | null>(null);
-  const [gKind, setGKind] = useState("weekly_cardio_minutes");
+  const [gKind, setGKind] = useState("");
   const [gTarget, setGTarget] = useState("");
-  const [gExercise, setGExercise] = useState("");
   const [gPer, setGPer] = useState<"weekly_times" | "weekly_minutes">("weekly_times");
   const [removing, setRemoving] = useState<{ id: number; title: string } | null>(null);
 
@@ -63,17 +56,13 @@ export default function PlanPage() {
     savePlan({ ...p, kind, label });
   }
 
-  // The picker holds either a built-in goal type, or a Lookups category / button ("cat:1", "item:Yoga").
-  const custom = gKind.includes(":");
-  const unit = custom ? (gPer === "weekly_times" ? "times" : "min") : GOAL_OPTIONS.find((o) => o.v === gKind)?.unit;
-
   async function addGoal(e: React.FormEvent) {
     e.preventDefault();
     setErr(null);
     try {
-      await api("/api/goals", { method: "POST", body: JSON.stringify({ kind: custom ? gPer : gKind, target: Number(gTarget), exercise: custom ? gKind : gExercise }) });
+      await api("/api/goals", { method: "POST", body: JSON.stringify({ kind: gPer, target: Number(gTarget), exercise: gKind }) });
       setGTarget("");
-      setGExercise("");
+      setGKind("");
       await load();
     } catch (e2) {
       setErr(e2 instanceof Error ? e2.message : "Couldn't save.");
@@ -86,7 +75,6 @@ export default function PlanPage() {
   }
 
   const today = todayStr();
-  const exercises = [...new Set(acts.flatMap((a) => a.lifts.map((l) => l.exercise)))];
 
   return (
     <div className="flex flex-col gap-6">
@@ -156,14 +144,8 @@ export default function PlanPage() {
         })}
         <form onSubmit={addGoal} className={`${cardClass} flex flex-col gap-3`}>
           <span className="text-sm font-medium">Add a goal</span>
-          <select aria-label="What is the goal for?" value={gKind} onChange={(e) => setGKind(e.target.value)} className={inputClass}>
-            <optgroup label="Overall">
-              {GOAL_OPTIONS.map((o) => (
-                <option key={o.v} value={o.v}>
-                  {o.t}
-                </option>
-              ))}
-            </optgroup>
+          <select required aria-label="What is the goal for?" value={gKind} onChange={(e) => setGKind(e.target.value)} className={inputClass}>
+            <option value="">What is the goal for?</option>
             {lookups.map((c) => (
               <optgroup key={c.id} label={c.name}>
                 <option value={`cat:${c.id}`}>Anything in {c.name}</option>
@@ -175,24 +157,12 @@ export default function PlanPage() {
               </optgroup>
             ))}
           </select>
-          {gKind === "lift_weight" && (
-            <>
-              <input list="ex-list" placeholder="Exercise (e.g. Squat)" value={gExercise} onChange={(e) => setGExercise(e.target.value)} className={inputClass} />
-              <datalist id="ex-list">
-                {exercises.map((x) => (
-                  <option key={x} value={x} />
-                ))}
-              </datalist>
-            </>
-          )}
           <div className="flex gap-2">
-            <input type="number" inputMode="decimal" step="any" min={0} required placeholder={`Target (${unit})`} value={gTarget} onChange={(e) => setGTarget(e.target.value)} className={inputClass} />
-            {custom && (
-              <select aria-label="Times or minutes" value={gPer} onChange={(e) => setGPer(e.target.value as typeof gPer)} className={inputClass}>
-                <option value="weekly_times">times a week</option>
-                <option value="weekly_minutes">minutes a week</option>
-              </select>
-            )}
+            <input type="number" inputMode="decimal" step="any" min={0} required placeholder="How many" value={gTarget} onChange={(e) => setGTarget(e.target.value)} className={inputClass} />
+            <select aria-label="Times or minutes" value={gPer} onChange={(e) => setGPer(e.target.value as typeof gPer)} className={inputClass}>
+              <option value="weekly_times">times a week</option>
+              <option value="weekly_minutes">minutes a week</option>
+            </select>
           </div>
           <button className={buttonClass}>Add goal</button>
         </form>
