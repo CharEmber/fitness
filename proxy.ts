@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
     return pathname === "/login" ? redirectTo(request, "/") : NextResponse.next();
   }
 
-  // Signed in through Cloudflare but hasn't entered the app password yet.
+  // Hasn't entered the app password yet.
   if (pathname === "/login" || pathname === "/api/auth/login") return NextResponse.next();
   if (isApi) return NextResponse.json({ error: "Password required.", login: true }, { status: 401 });
   return redirectTo(request, `/login?next=${encodeURIComponent(pathname + search)}`);

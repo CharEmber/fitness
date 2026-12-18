@@ -4,7 +4,7 @@ import { authorizeRequest, errorResponse } from "@/lib/auth/request";
 export async function GET(request: NextRequest) {
   try {
     const auth = await authorizeRequest(request);
-    return NextResponse.json({ local: auth.local, email: auth.email ?? null });
+    return NextResponse.json({ local: auth.local });
   } catch (err) {
     return errorResponse(err, "Failed to load session");
   }

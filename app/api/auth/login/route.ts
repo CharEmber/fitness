@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
   if (auth.kind === "denied") return NextResponse.json({ error: auth.message }, { status: auth.status });
 
   const cfg = getAuthConfig();
-  const throttleKey = `${auth.email}|${request.headers.get("cf-connecting-ip") ?? "unknown"}`;
+  const throttleKey = request.headers.get("cf-connecting-ip") ?? "unknown";
   const retryAfter = await loginRetryAfterSeconds(throttleKey);
   if (retryAfter > 0) {
     return NextResponse.json(
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
 
   await clearLoginFailures(throttleKey);
-  const token = await createSession(auth.email, cfg.sessionSecret!);
+  const token = await createSession(cfg.sessionSecret!);
   const response = NextResponse.json({ ok: true });
   response.cookies.set({
     name: SESSION_COOKIE,

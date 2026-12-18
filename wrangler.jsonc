@@ -23,7 +23,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  // Served only on fitness.ember.casa, with Cloudflare Access in front. Not enabled until "push it live".
+  // Served only on fitness.ember.casa, behind the app password. Not enabled until "push it live".
   "routes": [{ "pattern": "fitness.ember.casa", "custom_domain": true }],
   "workers_dev": false,
   "preview_urls": false,

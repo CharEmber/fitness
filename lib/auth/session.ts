@@ -1,15 +1,15 @@
 import { SignJWT, jwtVerify } from "jose";
 
 export const SESSION_COOKIE = "__Host-fitness_session";
-export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30;
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 365; // stay signed in for a year
 
 const ISSUER = "fitness-app";
 const AUDIENCE = "fitness-session";
 
 const key = (secret: string) => new TextEncoder().encode(secret);
 
-export async function createSession(email: string, secret: string): Promise<string> {
-  return new SignJWT({ email })
+export async function createSession(secret: string): Promise<string> {
+  return new SignJWT({})
     .setProtectedHeader({ alg: "HS256" })
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
@@ -18,15 +18,11 @@ export async function createSession(email: string, secret: string): Promise<stri
     .sign(key(secret));
 }
 
-export async function readSession(token: string, secret: string): Promise<{ email: string } | null> {
+export async function readSession(token: string, secret: string): Promise<boolean> {
   try {
-    const { payload } = await jwtVerify(token, key(secret), {
-      issuer: ISSUER,
-      audience: AUDIENCE,
-      algorithms: ["HS256"],
-    });
-    return typeof payload.email === "string" ? { email: payload.email.toLowerCase() } : null;
+    await jwtVerify(token, key(secret), { issuer: ISSUER, audience: AUDIENCE, algorithms: ["HS256"] });
+    return true;
   } catch {
-    return null;
+    return false;
   }
 }
