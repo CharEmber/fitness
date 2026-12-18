@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/clientApi";
 import { todayStr, WEEKDAY_NAMES } from "@/lib/dates";
 import { goalProgress } from "@/lib/stats";
-import type { Goal, GoalKind, PlanDay, PlanKind } from "@/lib/types";
+import type { Goal, GoalKind, LookupCategory, PlanDay, PlanKind } from "@/lib/types";
 import { buttonClass, cardClass, dangerLinkClass, inputClass } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
 
@@ -26,6 +26,7 @@ export default function PlanPage() {
   const { acts } = useActivities(365);
   const [plan, setPlan] = useState<PlanDay[]>([]);
   const [goals, setGoals] = useState<Goal[]>([]);
+  const [lookups, setLookups] = useState<LookupCategory[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [gKind, setGKind] = useState<GoalKind>("weekly_cardio_minutes");
   const [gTarget, setGTarget] = useState("");
@@ -35,6 +36,7 @@ export default function PlanPage() {
     try {
       setPlan(await api<PlanDay[]>("/api/plan"));
       setGoals(await api<Goal[]>("/api/goals"));
+      setLookups(await api<LookupCategory[]>("/api/lookups"));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn't load.");
     }
@@ -50,6 +52,13 @@ export default function PlanPage() {
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Couldn't save.");
     }
+  }
+
+  // Switching type also picks a matching name, so a day never says "Weights: Run".
+  function changeKind(p: PlanDay, kind: PlanKind) {
+    const first = lookups.find((c) => c.kind === kind && c.items.length > 0)?.items[0].name;
+    const label = kind === "rest" ? "Rest" : (first ?? KIND_OPTIONS.find((o) => o.v === kind)!.t);
+    savePlan({ ...p, kind, label });
   }
 
   async function addGoal(e: React.FormEvent) {
@@ -84,17 +93,31 @@ export default function PlanPage() {
         {ORDER.map((wd) => {
           const p = plan.find((x) => x.weekday === wd);
           if (!p) return null;
+          const groups = lookups.filter((c) => c.kind === p.kind && c.items.length > 0);
+          // Keep a saved name that is no longer (or never was) in Lookups selectable.
+          const listed = groups.some((c) => c.items.some((i) => i.name === p.label));
           return (
             <div key={wd} className="flex items-center gap-2">
               <span className="w-12 text-sm font-medium">{WEEKDAY_NAMES[wd].slice(0, 3)}</span>
-              <select value={p.kind} onChange={(e) => savePlan({ ...p, kind: e.target.value as PlanKind })} className={`${inputClass} !w-28`}>
+              <select value={p.kind} onChange={(e) => changeKind(p, e.target.value as PlanKind)} className={`${inputClass} !w-28`}>
                 {KIND_OPTIONS.map((o) => (
                   <option key={o.v} value={o.v}>
                     {o.t}
                   </option>
                 ))}
               </select>
-              <input defaultValue={p.label} onBlur={(e) => e.target.value.trim() && e.target.value !== p.label && savePlan({ ...p, label: e.target.value.trim() })} className={inputClass} />
+              <select aria-label={`${WEEKDAY_NAMES[wd]} workout`} value={p.label} disabled={p.kind === "rest"} onChange={(e) => savePlan({ ...p, label: e.target.value })} className={`${inputClass} disabled:opacity-50`}>
+                {!listed && <option value={p.label}>{p.label}</option>}
+                {groups.map((c) => (
+                  <optgroup key={c.id} label={c.name}>
+                    {c.items.map((i) => (
+                      <option key={i.id} value={i.name}>
+                        {i.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
             </div>
           );
         })}
