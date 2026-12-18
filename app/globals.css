@@ -3,7 +3,7 @@
 :root {
   --background: #fafaf9;
   --foreground: #1c1917;
-  --accent: #626ecf;
+  --accent: #ea580c;
 }
 @media (prefers-color-scheme: dark) {
   :root {
