@@ -80,8 +80,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (args.includes("--stdin")) {
     password = (await readAllStdin()).replace(/\r?\n$/, "");
   } else {
-    password = await askHidden("Choose the app password (6+ characters): ");
-    if (password.length >= 6) {
+    password = await askHidden("Choose the app password (8+ characters): ");
+    if (password.length >= 8) {
       const again = await askHidden("Type it again: ");
       if (password !== again) {
         console.error("Those didn't match. Nothing was created.");
@@ -89,8 +89,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       }
     }
   }
-  if (password.length < 6) {
-    console.error("Too short: use at least 6 characters (a few random words works well). Nothing was created.");
+  if (password.length < 8) {
+    console.error("Too short: use at least 8 characters (a few random words works well). Nothing was created.");
     process.exit(1);
   }
 
