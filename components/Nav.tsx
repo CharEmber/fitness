@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { currentPerson } from "@/lib/profile";
 
 const TABS = [
   { href: "/", label: "Today", icon: "✓" },
@@ -13,7 +15,9 @@ const TABS = [
 
 export default function Nav() {
   const path = usePathname();
-  if (path === "/login") return null;
+  const [name, setName] = useState<string | null>(null);
+  useEffect(() => setName(currentPerson()?.name ?? null), [path]);
+  if (path === "/login" || path === "/who") return null;
   return (
     <nav className="fixed z-10 bottom-0 inset-x-0 sm:bottom-auto sm:top-0 border-t sm:border-t-0 sm:border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur pb-[env(safe-area-inset-bottom)]">
       <div className="max-w-2xl mx-auto flex justify-around sm:justify-start sm:gap-2 px-2">
@@ -31,6 +35,11 @@ export default function Nav() {
           );
         })}
       </div>
+      {name && (
+        <Link href="/who" className="absolute top-2 right-3 sm:top-2.5 text-xs text-zinc-500 hover:text-orange-600 hidden sm:block">
+          {name} · switch
+        </Link>
+      )}
     </nav>
   );
 }

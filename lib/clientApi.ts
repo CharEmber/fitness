@@ -7,6 +7,7 @@ export async function api<T>(url: string, init?: RequestInit): Promise<T> {
   if (res.status === 401 && body?.login) {
     window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
   }
+  if (res.status === 409 && body?.who) window.location.href = "/who";
   if (!res.ok) throw new Error(body?.error ?? "Something went wrong.");
   return body as T;
 }

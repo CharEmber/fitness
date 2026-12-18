@@ -9,6 +9,7 @@ import { MINUTE_CHOICES, type Activity, type Goal, type Kind, type LookupCategor
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
 import { liftText } from "@/lib/parseLift";
 import { useActivities } from "@/lib/useActivities";
+import { currentPerson } from "@/lib/profile";
 
 export default function TodayPage() {
   const { acts, loading, error, reload } = useActivities(120);
@@ -18,6 +19,8 @@ export default function TodayPage() {
   const [date, setDate] = useState(todayStr());
   const [editing, setEditing] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [who, setWho] = useState<string | null>(null);
+  useEffect(() => setWho(currentPerson()?.name ?? null), []);
   const [deleting, setDeleting] = useState<Activity | null>(null);
   const today = todayStr();
 
@@ -69,7 +72,15 @@ export default function TodayPage() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-2xl font-bold">{date === today ? "Today" : prettyDate(date)}</h1>
-          <p className="text-sm text-zinc-500">{prettyDate(date)}</p>
+          <p className="text-sm text-zinc-500">
+            {prettyDate(date)}
+            {who && (
+              <>
+                {" · "}
+                <a href="/who" className="text-orange-600 font-medium">{who} (switch)</a>
+              </>
+            )}
+          </p>
         </div>
         <label className="text-xs text-zinc-500 flex flex-col items-end gap-1">
           Log a different day

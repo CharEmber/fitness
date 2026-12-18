@@ -23,6 +23,6 @@ export async function authorizeRequest(request: NextRequest): Promise<{ local: b
 }
 
 export function errorResponse(err: unknown, fallback: string): NextResponse {
-  if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status });
+  if (err instanceof AuthError) return NextResponse.json({ error: err.message, who: err.status === 409 }, { status: err.status });
   return NextResponse.json({ error: err instanceof Error ? err.message : fallback }, { status: 400 });
 }

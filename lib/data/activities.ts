@@ -59,14 +59,16 @@ export function parseActivity(raw: unknown): ActivityInput {
   };
 }
 
-export async function listActivities(from: string, to: string): Promise<Activity[]> {
+export async function listActivities(person: string, from: string, to: string): Promise<Activity[]> {
   const acts = await query<ActRow>(
-    "SELECT id, date, kind, label, minutes, distance_mi, effort, notes FROM activities WHERE date >= ? AND date <= ? ORDER BY date DESC, id DESC",
+    "SELECT id, date, kind, label, minutes, distance_mi, effort, notes FROM activities WHERE person = ? AND date >= ? AND date <= ? ORDER BY date DESC, id DESC",
+    person,
     from,
     to,
   );
   const lifts = await query<LiftRow>(
-    "SELECT l.id, l.activity_id, l.exercise, l.sets, l.reps, l.weight_lb FROM lifts l JOIN activities a ON a.id = l.activity_id WHERE a.date >= ? AND a.date <= ? ORDER BY l.id",
+    "SELECT l.id, l.activity_id, l.exercise, l.sets, l.reps, l.weight_lb FROM lifts l JOIN activities a ON a.id = l.activity_id WHERE a.person = ? AND a.date >= ? AND a.date <= ? ORDER BY l.id",
+    person,
     from,
     to,
   );
@@ -81,10 +83,10 @@ export async function listActivities(from: string, to: string): Promise<Activity
 
 const LIFT_SQL = "INSERT INTO lifts (activity_id, exercise, sets, reps, weight_lb) VALUES (?, ?, ?, ?, ?)";
 
-export async function createActivity(a: ActivityInput): Promise<number> {
+export async function createActivity(person: string, a: ActivityInput): Promise<number> {
   const id = await insert(
-    "INSERT INTO activities (date, kind, label, minutes, distance_mi, effort, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-    a.date, a.kind, a.label, a.minutes, a.distance_mi, a.effort, a.notes, Date.now(),
+    "INSERT INTO activities (date, kind, label, minutes, distance_mi, effort, notes, created_at, person) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    a.date, a.kind, a.label, a.minutes, a.distance_mi, a.effort, a.notes, Date.now(), person,
   );
   if (a.lifts.length) {
     await batch(a.lifts.map((l) => ({ sql: LIFT_SQL, params: [id, l.exercise, l.sets, l.reps, l.weight_lb] })));
@@ -92,8 +94,8 @@ export async function createActivity(a: ActivityInput): Promise<number> {
   return id;
 }
 
-export async function updateActivity(id: number, a: ActivityInput): Promise<boolean> {
-  const exists = await queryOne<{ id: number }>("SELECT id FROM activities WHERE id = ?", id);
+export async function updateActivity(person: string, id: number, a: ActivityInput): Promise<boolean> {
+  const exists = await queryOne<{ id: number }>("SELECT id FROM activities WHERE id = ? AND person = ?", id, person);
   if (!exists) return false;
   await batch([
     {
@@ -106,7 +108,9 @@ export async function updateActivity(id: number, a: ActivityInput): Promise<bool
   return true;
 }
 
-export async function deleteActivity(id: number): Promise<boolean> {
+export async function deleteActivity(person: string, id: number): Promise<boolean> {
+  const mine = await queryOne<{ id: number }>("SELECT id FROM activities WHERE id = ? AND person = ?", id, person);
+  if (!mine) return false;
   await exec("DELETE FROM lifts WHERE activity_id = ?", id);
   return (await exec("DELETE FROM activities WHERE id = ?", id)) > 0;
 }
