@@ -18,8 +18,7 @@
     {
       "binding": "DB",
       "database_name": "fitness",
-      // PLACEHOLDER: replace with the real id after the remote D1 database is created (needs approval first).
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "9ef4982e-f56c-429e-8eb9-14b8304a5f84",
       "migrations_dir": "migrations"
     }
   ],
