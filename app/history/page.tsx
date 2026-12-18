@@ -7,9 +7,12 @@ import { prettyDate, shortDate, todayStr, weekStart } from "@/lib/dates";
 import { countDays, inWeek, sumMinutes } from "@/lib/stats";
 import { cardClass } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
+import { colorFor } from "@/lib/colors";
+import { useLookups } from "@/lib/useLookups";
 
 export default function HistoryPage() {
   const { acts, loading, error, reload } = useActivities(365);
+  const lookups = useLookups();
   const [editing, setEditing] = useState<number | null>(null);
 
   if (error) return <p className="text-red-600">{error}</p>;
@@ -32,7 +35,7 @@ export default function HistoryPage() {
               </span>
             </div>
             {w.map((a) => (
-              <div key={a.id} className={cardClass}>
+              <div key={a.id} className={`${cardClass} !border-l-8`} style={{ borderLeftColor: colorFor(lookups, a.kind, a.label) }}>
                 {editing === a.id ? (
                   <ActivityEditor
                     draft={toDraft(a)}
@@ -46,7 +49,7 @@ export default function HistoryPage() {
                 ) : (
                   <button className="w-full text-left" onClick={() => setEditing(a.id)}>
                     <div className="flex justify-between">
-                      <span className="font-medium">{a.label}</span>
+                      <span className="font-medium" style={{ color: colorFor(lookups, a.kind, a.label) }}>{a.label}</span>
                       <span className="text-sm text-zinc-500">{prettyDate(a.date)}</span>
                     </div>
                     <p className="text-sm text-zinc-500">

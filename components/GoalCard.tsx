@@ -4,14 +4,18 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, Responsiv
 import { shortDate, todayStr } from "@/lib/dates";
 import { goalProgress, weeklySeries } from "@/lib/stats";
 import type { Activity, Goal } from "@/lib/types";
+import { colorFor } from "@/lib/colors";
+import { useLookups } from "@/lib/useLookups";
 import { cardClass, tooltipProps } from "@/lib/ui";
 
-const ORANGE = "#ea580c";
 const GRID = "#a1a1aa55";
 
 // One card per goal: how you're doing now, plus a chart with the goal as a dashed line.
 export default function GoalCard({ goal, acts }: { goal: Goal; acts: Activity[] }) {
   const today = todayStr();
+  const lookups = useLookups();
+  const kind = goal.kind === "weekly_cardio_minutes" || goal.kind === "cardio_distance" ? "cardio" : "strength";
+  const color = colorFor(lookups, kind, "");
   const pr = goalProgress(goal, acts, today);
   const weekly = goal.kind === "weekly_workouts" || goal.kind === "weekly_cardio_minutes";
 
@@ -48,7 +52,7 @@ export default function GoalCard({ goal, acts }: { goal: Goal; acts: Activity[] 
         {Math.round(pr.current * 10) / 10} / {goal.target} {pr.unit} {weekly ? "this week" : "best so far"} · dashed line is your goal
       </p>
       <div className="h-2 rounded-full bg-zinc-200 dark:bg-zinc-800 mt-2 overflow-hidden">
-        <div className="h-full bg-orange-600" style={{ width: `${Math.min(100, (pr.current / goal.target) * 100)}%` }} />
+        <div className="h-full" style={{ background: color, width: `${Math.min(100, (pr.current / goal.target) * 100)}%` }} />
       </div>
       {data.length === 0 ? (
         <p className="text-sm text-zinc-500 mt-3">Log this in a workout&apos;s details to see it charted.</p>
@@ -58,12 +62,12 @@ export default function GoalCard({ goal, acts }: { goal: Goal; acts: Activity[] 
             {weekly ? (
               <BarChart data={data}>
                 {axes}
-                <Bar dataKey="value" fill={ORANGE} radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill={color} radius={[4, 4, 0, 0]} />
               </BarChart>
             ) : (
               <LineChart data={data}>
                 {axes}
-                <Line dataKey="value" stroke={ORANGE} strokeWidth={2} dot />
+                <Line dataKey="value" stroke={color} strokeWidth={2} dot />
               </LineChart>
             )}
           </ResponsiveContainer>

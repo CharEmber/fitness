@@ -9,6 +9,7 @@ import { MINUTE_CHOICES, type Activity, type Goal, type Kind, type LookupCategor
 import { buttonClass, cardClass, chipClass, chipOnClass, inputClass } from "@/lib/ui";
 import { liftText } from "@/lib/parseLift";
 import { useActivities } from "@/lib/useActivities";
+import { colorFor, dayFill, hex, tint } from "@/lib/colors";
 import { currentPerson } from "@/lib/profile";
 
 export default function TodayPage() {
@@ -99,10 +100,10 @@ export default function TodayPage() {
             return (
               <button key={d} onClick={() => d <= today && setDate(d)} className="flex flex-col items-center gap-1">
                 <span className="text-xs text-zinc-500">{WEEKDAY_SHORT[(i + 1) % 7]}</span>
-                <span className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "bg-orange-600 border-orange-600 text-white" : missed ? "border-zinc-200 dark:border-zinc-800 text-zinc-400" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
+                <span style={did ? { background: dayFill(lookups, acts.filter((a) => a.date === d)) } : undefined} className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${did ? "border-transparent text-white" : missed ? "border-zinc-200 dark:border-zinc-800 text-zinc-400" : isToday ? "border-orange-600 text-orange-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-300 dark:text-zinc-600"} ${d === date ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}>
                   {did ? "✓" : missed ? "✕" : new Date(d + "T12:00").getDate()}
                 </span>
-                <span className={`text-[10px] font-medium ${did ? "text-orange-600" : "text-zinc-400"}`}>{did ? "Worked out" : missed ? "Rest" : ""}</span>
+                <span className={`text-[10px] font-medium ${did ? "" : "text-zinc-400"}`} style={did ? { color: colorFor(lookups, acts.find((a) => a.date === d)!.kind, acts.find((a) => a.date === d)!.label) } : undefined}>{did ? "Worked out" : missed ? "Rest" : ""}</span>
               </button>
             );
           })}
@@ -141,7 +142,7 @@ export default function TodayPage() {
 
       {/* One-tap plan */}
       {planned && planned.kind !== "rest" && dayActs.length === 0 && (
-        <button className={`${buttonClass} !py-4 !text-lg`} onClick={() => log(planned.kind as Kind, planned.label)}>
+        <button className={`${buttonClass} !py-4 !text-lg`} style={{ background: colorFor(lookups, planned.kind as Kind, planned.label) }} onClick={() => log(planned.kind as Kind, planned.label)}>
           ✓ I did {planned.label}
         </button>
       )}
@@ -149,7 +150,7 @@ export default function TodayPage() {
 
       {/* Logged for this day */}
       {dayActs.map((a) => (
-        <div key={a.id} className={cardClass}>
+        <div key={a.id} className={`${cardClass} !border-l-8`} style={{ borderLeftColor: colorFor(lookups, a.kind, a.label) }}>
           {editing === a.id ? (
             <ActivityEditor
               draft={toDraft(a)}
@@ -164,7 +165,7 @@ export default function TodayPage() {
             <div className="flex flex-col gap-3">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="font-semibold text-lg">✓ {a.label}</p>
+                  <p className="font-semibold text-lg" style={{ color: colorFor(lookups, a.kind, a.label) }}>✓ {a.label}</p>
                   <p className="text-sm text-zinc-500">
                     {[a.minutes && `${a.minutes} min`, a.distance_mi && `${a.distance_mi} mi`, a.effort && `effort ${a.effort}/5`].filter(Boolean).join(" · ") || "Logged"}
                   </p>
@@ -207,10 +208,10 @@ export default function TodayPage() {
         <h2 className="font-semibold">{dayActs.length ? "Add another" : "Or tap what you did"}</h2>
         {lookups.filter((g) => g.items.length > 0).map((g) => (
           <div key={g.id} className="flex flex-col gap-2">
-            <span className="text-xs uppercase tracking-wide text-zinc-500">{g.name}</span>
+            <span className="text-xs font-bold uppercase tracking-wide" style={{ color: hex(g.color) }}>{g.name}</span>
             <div className="flex flex-wrap gap-2">
               {g.items.map((it) => it.name).map((l) => (
-                <button key={l} className={chipClass} onClick={() => log(g.kind, l)}>
+                <button key={l} className={chipClass} style={{ borderColor: hex(g.color), background: tint(hex(g.color)) }} onClick={() => log(g.kind, l)}>
                   {l}
                 </button>
               ))}
