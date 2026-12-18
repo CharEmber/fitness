@@ -1,30 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import GoalCard from "@/components/GoalCard";
 import MonthCalendar from "@/components/MonthCalendar";
 import { shortDate, todayStr } from "@/lib/dates";
-import { weeklySeries } from "@/lib/stats";
+import { api } from "@/lib/clientApi";
+import type { Goal } from "@/lib/types";
 import { cardClass, inputClass, tooltipProps } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
 
 const ORANGE = "#ea580c";
 const GRID = "#a1a1aa55";
 
-function ChartCard({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
-  return (
-    <section className={cardClass}>
-      <h2 className="font-semibold">{title}</h2>
-      {sub && <p className="text-xs text-zinc-500 mb-2">{sub}</p>}
-      <div className="h-48 mt-2">{children}</div>
-    </section>
-  );
-}
-
 export default function ProgressPage() {
   const { acts, loading, error } = useActivities(400);
   const today = todayStr();
-  const weeks = useMemo(() => weeklySeries(acts, today, 12).map((w) => ({ ...w, name: shortDate(w.monday) })), [acts, today]);
+  const [goals, setGoals] = useState<Goal[] | null>(null);
+  useEffect(() => {
+    api<Goal[]>("/api/goals").then(setGoals).catch(() => {});
+  }, []);
 
   const exercises = useMemo(() => [...new Set(acts.flatMap((a) => a.lifts.map((l) => l.exercise)))].sort(), [acts]);
   const [picked, setPicked] = useState<string>("");
@@ -44,7 +40,7 @@ export default function ProgressPage() {
   }, [acts]);
 
   if (error) return <p className="text-red-600">{error}</p>;
-  if (!loading && acts.length === 0) return <p className="text-zinc-500">Log a few workouts and your progress will show up here.</p>;
+  if (!loading && acts.length === 0 && goals?.length === 0) return <p className="text-zinc-500">Log a few workouts and your progress will show up here.</p>;
 
   return (
     <div className="flex flex-col gap-5">
@@ -52,42 +48,13 @@ export default function ProgressPage() {
 
       <MonthCalendar acts={acts} />
 
-      <ChartCard title="Active days per week">
-        <ResponsiveContainer>
-          <BarChart data={weeks}>
-            <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-            <YAxis allowDecimals={false} width={28} tick={{ fontSize: 11 }} />
-            <Tooltip {...tooltipProps} formatter={(v) => [`${v}`, "days"]} labelFormatter={(l) => `Week of ${l}`} />
-            <Bar dataKey="days" fill={ORANGE} radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </ChartCard>
-
-      <ChartCard title="Cardio minutes per week" sub="Building this up steadily is the best way to improve endurance.">
-        <ResponsiveContainer>
-          <BarChart data={weeks}>
-            <CartesianGrid stroke={GRID} vertical={false} />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-            <YAxis width={32} tick={{ fontSize: 11 }} />
-            <Tooltip {...tooltipProps} formatter={(v) => [`${v}`, "min"]} labelFormatter={(l) => `Week of ${l}`} />
-            <Bar dataKey="cardioMin" fill="#0891b2" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </ChartCard>
-
-      {weeks.some((w) => w.miles > 0) && (
-        <ChartCard title="Cardio miles per week">
-          <ResponsiveContainer>
-            <LineChart data={weeks}>
-              <CartesianGrid stroke={GRID} vertical={false} />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
-              <YAxis width={32} tick={{ fontSize: 11 }} />
-              <Tooltip {...tooltipProps} formatter={(v) => [`${v}`, "mi"]} labelFormatter={(l) => `Week of ${l}`} />
-              <Line dataKey="miles" stroke="#0891b2" strokeWidth={2} dot />
-            </LineChart>
-          </ResponsiveContainer>
-        </ChartCard>
+      {goals?.map((g) => (
+        <GoalCard key={g.id} goal={g} acts={acts} />
+      ))}
+      {goals?.length === 0 && (
+        <p className="text-sm text-zinc-500">
+          No goals yet. <Link href="/plan" className="text-orange-600 font-medium">Add one on the Plan tab</Link> and its chart shows up here.
+        </p>
       )}
 
       {exercises.length > 0 && (

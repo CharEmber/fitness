@@ -15,7 +15,7 @@ export default function TodayPage() {
   const { acts, loading, error, reload } = useActivities(120);
   const [plan, setPlan] = useState<PlanDay[]>([]);
   const [lookups, setLookups] = useState<LookupCategory[]>([]);
-  const [weeklyTarget, setWeeklyTarget] = useState(4);
+  const [weeklyTarget, setWeeklyTarget] = useState<number | null>(null);
   const [date, setDate] = useState(todayStr());
   const [editing, setEditing] = useState<number | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -30,7 +30,7 @@ export default function TodayPage() {
     api<Goal[]>("/api/goals")
       .then((g) => {
         const w = g.find((x) => x.kind === "weekly_workouts");
-        if (w) setWeeklyTarget(w.target);
+        setWeeklyTarget(w ? w.target : null);
       })
       .catch(() => {});
   }, []);
@@ -108,19 +108,21 @@ export default function TodayPage() {
           })}
         </div>
         <div className="mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800 flex flex-col gap-4">
-          <div>
-            <div className="flex justify-between text-sm mb-1">
-              <span className="font-medium">
-                {countDays(week)} of {weeklyTarget} active days
-              </span>
-              <span className="text-zinc-500">
-                {weekStreak(acts, today, weeklyTarget) > 1 ? `${weekStreak(acts, today, weeklyTarget)} week streak` : countDays(week) >= weeklyTarget ? "Goal hit!" : `${weeklyTarget - countDays(week)} to go`}
-              </span>
+          {weeklyTarget !== null && (
+            <div>
+              <div className="flex justify-between text-sm mb-1">
+                <span className="font-medium">
+                  {countDays(week)} of {weeklyTarget} active days
+                </span>
+                <span className="text-zinc-500">
+                  {weekStreak(acts, today, weeklyTarget) > 1 ? `${weekStreak(acts, today, weeklyTarget)} week streak` : countDays(week) >= weeklyTarget ? "Goal hit!" : `${weeklyTarget - countDays(week)} to go`}
+                </span>
+              </div>
+              <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                <div className="h-full bg-orange-600 rounded-full transition-all" style={{ width: `${Math.min(100, (countDays(week) / weeklyTarget) * 100)}%` }} />
+              </div>
             </div>
-            <div className="h-3 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
-              <div className="h-full bg-orange-600 rounded-full transition-all" style={{ width: `${Math.min(100, (countDays(week) / weeklyTarget) * 100)}%` }} />
-            </div>
-          </div>
+          )}
           <div className="grid grid-cols-4 gap-2 text-center">
             {[
               { n: week.length, l: "workouts" },
