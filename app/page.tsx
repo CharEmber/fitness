@@ -180,23 +180,23 @@ export default function TodayPage() {
                   </button>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <button aria-label={`Delete ${a.label}`} title="Delete" className="shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => setDeleting(a)}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
-                  </svg>
-                </button>
-                {!a.minutes && (
-                  <div className="flex flex-wrap gap-2 items-center">
-                    <span className="text-xs text-zinc-500">How long?</span>
+              {!a.minutes && (
+                <div className="flex flex-col gap-2">
+                  <span className="text-xs text-zinc-500">How long? (minutes)</span>
+                  <div className="grid grid-cols-5 gap-2">
                     {MINUTE_CHOICES.map((m) => (
-                      <button key={m} className={chipClass} onClick={() => setMinutes(a, m)}>
+                      <button key={m} className={`${chipClass} !px-0 text-center`} onClick={() => setMinutes(a, m)}>
                         {m}
                       </button>
                     ))}
                   </div>
-                )}
-              </div>
+                </div>
+              )}
+              <button aria-label={`Delete ${a.label}`} title="Delete" className="self-start shrink-0 w-10 h-10 flex items-center justify-center rounded-xl border border-red-300 dark:border-red-900 text-red-600 dark:text-red-400 active:scale-95 hover:bg-red-50 dark:hover:bg-red-950/40" onClick={() => setDeleting(a)}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6" />
+                </svg>
+              </button>
             </div>
           )}
         </div>
