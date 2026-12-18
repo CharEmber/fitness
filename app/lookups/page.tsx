@@ -68,7 +68,7 @@ export default function LookupsPage() {
                 aria-label={name}
                 title={name}
                 onClick={() => run(() => api(`/api/lookups/categories/${c.id}`, { method: "PUT", body: JSON.stringify({ name: c.name, kind: c.kind, color: name }) }))}
-                className="w-8 h-8 rounded-full text-white text-sm font-bold active:scale-95"
+                className="w-8 h-8 rounded-full text-zinc-900 text-sm font-bold active:scale-95"
                 style={{ background: value, boxShadow: c.color === name ? `0 0 0 2px #fff, 0 0 0 4px ${value}` : undefined }}
               >
                 {c.color === name ? "✓" : ""}

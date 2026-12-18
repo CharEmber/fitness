@@ -1,20 +1,21 @@
 import type { Activity, Kind, LookupCategory } from "./types";
 
-// All dark enough to carry white text.
+// Pastel fills: put dark text on them, and use ink() when a color is used for text so it stays readable.
 export const COLORS: Record<string, string> = {
-  orange: "#b0673f",
-  red: "#a85454",
-  pink: "#a55f7e",
-  purple: "#776699",
-  blue: "#53759c",
-  teal: "#4a7c78",
-  green: "#5c7f5e",
-  gold: "#8f7538",
+  orange: "#fbc4a0",
+  red: "#f7b0b0",
+  pink: "#f5b5d4",
+  purple: "#cbbcf6",
+  blue: "#aecdf7",
+  teal: "#a5e0d8",
+  green: "#b5e3bd",
+  gold: "#f4dc98",
 };
 export const DEFAULT_BY_KIND: Record<Kind, string> = { strength: "orange", cardio: "blue", other: "purple" };
 
 export const hex = (name: string | undefined) => COLORS[name ?? ""] ?? COLORS.orange;
-export const tint = (color: string) => `${color}14`;
+export const ink = (color: string) => `color-mix(in srgb, ${color} 55%, var(--ink-mix))`;
+export const tint = (color: string) => `${color}40`;
 
 // A workout takes the color of the category holding its name; names not in Lookups use the first category of that type.
 export function colorFor(lookups: LookupCategory[], kind: Kind, label: string): string {

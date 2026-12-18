@@ -7,7 +7,7 @@ import { prettyDate, shortDate, todayStr, weekStart } from "@/lib/dates";
 import { countDays, inWeek, sumMinutes } from "@/lib/stats";
 import { cardClass } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
-import { colorFor } from "@/lib/colors";
+import { colorFor, ink } from "@/lib/colors";
 import { useLookups } from "@/lib/useLookups";
 
 export default function HistoryPage() {
@@ -49,7 +49,7 @@ export default function HistoryPage() {
                 ) : (
                   <button className="w-full text-left" onClick={() => setEditing(a.id)}>
                     <div className="flex justify-between">
-                      <span className="font-medium" style={{ color: colorFor(lookups, a.kind, a.label) }}>{a.label}</span>
+                      <span className="font-medium" style={{ color: ink(colorFor(lookups, a.kind, a.label)) }}>{a.label}</span>
                       <span className="text-sm text-zinc-500">{prettyDate(a.date)}</span>
                     </div>
                     <p className="text-sm text-zinc-500">

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toDateStr, todayStr } from "@/lib/dates";
-import { colorFor, dayFill } from "@/lib/colors";
+import { colorFor, dayFill, ink } from "@/lib/colors";
 import { useLookups } from "@/lib/useLookups";
 import type { Activity } from "@/lib/types";
 import { cardClass } from "@/lib/ui";
@@ -72,7 +72,7 @@ export default function MonthCalendar({ acts }: { acts: Activity[] }) {
               <span
                 style={did ? { background: dayFill(lookups, byDate.get(d)!) } : undefined}
                 className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-semibold border-2 ${
-                  did ? "border-transparent text-white" : isToday ? "border-orange-600 text-orange-600" : future ? "border-transparent text-zinc-300 dark:text-zinc-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"
+                  did ? "border-transparent text-zinc-900" : isToday ? "border-orange-600 text-orange-600" : future ? "border-transparent text-zinc-300 dark:text-zinc-600" : "border-zinc-200 dark:border-zinc-800 text-zinc-400"
                 } ${picked === d ? "ring-2 ring-offset-2 ring-orange-400 dark:ring-offset-zinc-950" : ""}`}
               >
                 {did ? "✓" : Number(d.slice(8))}
@@ -89,7 +89,7 @@ export default function MonthCalendar({ acts }: { acts: Activity[] }) {
             <p className="text-zinc-500">Nothing logged.</p>
           ) : (
             pickedActs.map((a) => (
-              <p key={a.id} className="font-medium" style={{ color: colorFor(lookups, a.kind, a.label) }}>
+              <p key={a.id} className="font-medium" style={{ color: ink(colorFor(lookups, a.kind, a.label)) }}>
                 ✓ {a.label}
                 {a.minutes ? ` · ${a.minutes} min` : ""}
                 {a.distance_mi ? ` · ${a.distance_mi} mi` : ""}
