@@ -47,7 +47,7 @@ export default function HistoryPage() {
                     }}
                   />
                 ) : (
-                  <button className="w-full text-left" onClick={() => setEditing(a.id)}>
+                  <div>
                     <div className="flex justify-between">
                       <span className="font-medium" style={{ color: ink(colorFor(lookups, a.kind, a.label)) }}>{a.label}</span>
                       <span className="text-sm text-zinc-500">{prettyDate(a.date)}</span>
@@ -61,7 +61,12 @@ export default function HistoryPage() {
                       </p>
                     ))}
                     {a.notes && <p className="text-sm italic text-zinc-500">{a.notes}</p>}
-                  </button>
+                    <div className="flex justify-end mt-2">
+                      <button aria-label={`Details for ${a.label} on ${prettyDate(a.date)}`} className="rounded-xl bg-orange-600 text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:bg-orange-700" onClick={() => setEditing(a.id)}>
+                        + Details
+                      </button>
+                    </div>
+                  </div>
                 )}
               </div>
             ))}
