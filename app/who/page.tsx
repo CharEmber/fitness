@@ -16,7 +16,7 @@ export default function WhoPage() {
           <button
             key={p.id}
             onClick={() => pick(p.id)}
-            className="rounded-2xl bg-orange-600 hover:bg-orange-700 active:bg-orange-800 text-white text-xl font-semibold py-6 shadow-sm"
+            className="rounded-2xl bg-[var(--accent)] hover:brightness-90 active:brightness-75 text-white text-xl font-semibold py-6 shadow-sm"
           >
             {p.name}
           </button>

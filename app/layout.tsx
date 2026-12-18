@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import ProfileGate from "@/components/ProfileGate";
 
 export const metadata: Metadata = { title: "Fitness", description: "Simple workout and cardio tracker" };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#ea580c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#626ecf" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

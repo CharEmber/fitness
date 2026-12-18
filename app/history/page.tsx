@@ -62,7 +62,7 @@ export default function HistoryPage() {
                     ))}
                     {a.notes && <p className="text-sm italic text-zinc-500">{a.notes}</p>}
                     <div className="flex justify-end mt-2">
-                      <button aria-label={`Details for ${a.label} on ${prettyDate(a.date)}`} className="rounded-xl bg-orange-600 text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:bg-orange-700" onClick={() => setEditing(a.id)}>
+                      <button aria-label={`Details for ${a.label} on ${prettyDate(a.date)}`} className="rounded-xl bg-[var(--accent)] text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:brightness-90" onClick={() => setEditing(a.id)}>
                         + Details
                       </button>
                     </div>

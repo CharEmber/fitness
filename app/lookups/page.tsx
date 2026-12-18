@@ -51,7 +51,7 @@ export default function LookupsPage() {
       </div>
       <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-200/70 dark:bg-zinc-800 p-1">
         {(["workouts", "goals"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-xl py-2.5 font-semibold capitalize ${tab === t ? "bg-white dark:bg-zinc-950 text-orange-600 shadow-sm" : "text-zinc-500"}`}>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`rounded-xl py-2.5 font-semibold capitalize ${tab === t ? "bg-white dark:bg-zinc-950 text-[var(--accent)] shadow-sm" : "text-zinc-500"}`}>
             {t}
           </button>
         ))}

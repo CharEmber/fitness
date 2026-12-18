@@ -11,7 +11,7 @@ import type { Goal } from "@/lib/types";
 import { cardClass, inputClass, tooltipProps } from "@/lib/ui";
 import { useActivities } from "@/lib/useActivities";
 
-const ORANGE = "#ea580c";
+const ACCENT = "var(--accent)";
 const GRID = "#a1a1aa55";
 
 export default function ProgressPage() {
@@ -53,7 +53,7 @@ export default function ProgressPage() {
       ))}
       {goals?.length === 0 && (
         <p className="text-sm text-zinc-500">
-          No goals yet. <Link href="/plan" className="text-orange-600 font-medium">Add one on the Plan tab</Link> and its chart shows up here.
+          No goals yet. <Link href="/plan" className="text-[var(--accent)] font-medium">Add one on the Plan tab</Link> and its chart shows up here.
         </p>
       )}
 
@@ -74,7 +74,7 @@ export default function ProgressPage() {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} interval="preserveStartEnd" />
                 <YAxis width={36} tick={{ fontSize: 11 }} domain={["dataMin - 5", "dataMax + 5"]} />
                 <Tooltip {...tooltipProps} formatter={(v) => [`${v} lb`, "top weight"]} />
-                <Line dataKey="weight" stroke={ORANGE} strokeWidth={2} dot />
+                <Line dataKey="weight" stroke={ACCENT} strokeWidth={2} dot />
               </LineChart>
             </ResponsiveContainer>
           </div>

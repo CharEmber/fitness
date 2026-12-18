@@ -27,7 +27,7 @@ export default function Nav() {
             <Link
               key={t.href}
               href={t.href}
-              className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium ${on ? "text-orange-600" : "text-zinc-500"}`}
+              className={`flex flex-col sm:flex-row items-center gap-0.5 sm:gap-2 px-3 py-2.5 text-xs sm:text-sm font-medium ${on ? "text-[var(--accent)]" : "text-zinc-500"}`}
             >
               <span className="text-lg sm:text-base leading-none">{t.icon}</span>
               {t.label}
@@ -36,7 +36,7 @@ export default function Nav() {
         })}
       </div>
       {name && (
-        <Link href="/who" className="absolute top-2 right-3 sm:top-2.5 text-xs text-zinc-500 hover:text-orange-600 hidden sm:block">
+        <Link href="/who" className="absolute top-2 right-3 sm:top-2.5 text-xs text-zinc-500 hover:text-[var(--accent)] hidden sm:block">
           {name} · switch
         </Link>
       )}

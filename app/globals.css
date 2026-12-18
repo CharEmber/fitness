@@ -4,7 +4,7 @@
   --background: #fafaf9;
   --foreground: #1c1917;
   --ink-mix: #000;
-  --accent: #6f7bd9;
+  --accent: #626ecf;
 }
 @media (prefers-color-scheme: dark) {
   :root {

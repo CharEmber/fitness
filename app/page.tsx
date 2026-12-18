@@ -78,7 +78,7 @@ export default function TodayPage() {
             {who && (
               <>
                 {" · "}
-                <a href="/who" className="text-orange-600 font-medium">{who} (switch)</a>
+                <a href="/who" className="text-[var(--accent)] font-medium">{who} (switch)</a>
               </>
             )}
           </p>
@@ -176,7 +176,7 @@ export default function TodayPage() {
                   ))}
                 </div>
                 <div className="flex flex-col gap-2 shrink-0">
-                  <button className="rounded-xl bg-orange-600 text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:bg-orange-700" onClick={() => setEditing(a.id)}>
+                  <button className="rounded-xl bg-[var(--accent)] text-white text-sm font-semibold px-4 py-2 active:scale-95 hover:brightness-90" onClick={() => setEditing(a.id)}>
                     + Details
                   </button>
                 </div>
