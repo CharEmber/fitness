@@ -17,9 +17,6 @@ export const COLORS: Record<string, string> = {
   aqua: "#b3e9f5",
   sage: "#c6d6b8",
   lime: "#d9ee9c",
-  yellow: "#fdf09c",
-  tan: "#e2cbae",
-  gray: "#d4d4d8",
 };
 export const DEFAULT_BY_KIND: Record<Kind, string> = { strength: "orange", cardio: "blue", other: "purple" };
 
